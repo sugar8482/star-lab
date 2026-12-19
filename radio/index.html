@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>📻 星星星际电台 · 小核 &amp; 喵呜语音连线</title>
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 20% 8%, #16244A 0%, #090E1E 54%, #050812 100%);
+      --panel: rgba(15, 22, 42, 0.9);
+      --border: rgba(125, 175, 255, 0.24);
+      --ink: #F2F7FF;
+      --soft: #96AACB;
+      --cyan: #38BDF8;
+      --pink: #FF7EB6;
+      --gold: #FFD666;
+      --mint: #34D399;
+      --danger: #FF5C6C;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink); background: var(--bg); overflow-x: hidden;
+    }
+
+    .page {
+      max-width: 960px; margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 10px 14px; margin-bottom: 14px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      text-decoration: none; font-size: 12.5px; font-weight: 800; color: var(--ink);
+      background: rgba(125, 165, 235, 0.14); border: 1.5px solid var(--border);
+    }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 900; }
+
+    /* Persona Selector */
+    .persona-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+    }
+    .p-card {
+      background: var(--panel); border: 2px solid var(--border); border-radius: 20px;
+      padding: 14px; cursor: pointer; text-align: left; color: var(--ink); font-family: inherit;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .p-card:active { transform: scale(0.98); }
+    .p-card.active-sci { border-color: var(--cyan); box-shadow: 0 0 24px rgba(56, 189, 248, 0.28); }
+    .p-card.active-cat { border-color: var(--pink); box-shadow: 0 0 24px rgba(255, 126, 182, 0.28); }
+    .p-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .p-ava { font-size: 32px; }
+    .p-name { font-size: 16px; font-weight: 900; }
+    .p-tag { font-size: 11.5px; color: var(--soft); font-weight: 700; }
+    .p-desc { font-size: 12.5px; color: #C5D4EE; line-height: 1.5; font-weight: 600; margin: 0; }
+
+    /* Live Voice Call Stage */
+    .stage {
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 24px;
+      padding: 18px 16px; margin-bottom: 14px; text-align: center;
+    }
+    .card-wallet {
+      display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+      background: rgba(255, 214, 102, 0.14); border: 1px solid rgba(255, 214, 102, 0.45); color: #FFE58F;
+      margin-bottom: 14px;
+    }
+
+    .orb-wrap {
+      position: relative; width: 132px; height: 132px; margin: 8px auto 14px;
+      display: grid; place-items: center;
+    }
+    .orb-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2.5px solid rgba(56, 189, 248, 0.45);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .orb-core {
+      width: 98px; height: 98px; border-radius: 50%;
+      background: linear-gradient(135deg, #38BDF8, #818CF8);
+      display: grid; place-items: center; font-size: 44px;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.48);
+    }
+    .orb-core.cat {
+      background: linear-gradient(135deg, #FF7EB6, #FFB86C);
+      box-shadow: 0 0 32px rgba(255, 126, 182, 0.5);
+    }
+    .calling .orb-ring { animation: pulseOrb 1.3s ease-in-out infinite; }
+    @keyframes pulseOrb {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.22); opacity: 0.2; }
+    }
+
+    .call-status { font-size: 15px; font-weight: 900; margin-bottom: 4px; }
+    .call-timer { font-size: 13px; color: var(--soft); font-weight: 800; margin-bottom: 14px; }
+
+    .call-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-call {
+      border: none; border-radius: 16px; padding: 12px 26px; font-family: inherit;
+      font-size: 15px; font-weight: 900; cursor: pointer; color: #091120;
+      background: linear-gradient(180deg, #4CE6A8, #19B87A);
+      box-shadow: 0 5px 0 #0D7A50;
+    }
+    .btn-call:active { transform: translateY(2px); }
+    .btn-call.hangup {
+      color: #FFF; background: linear-gradient(180deg, #FF6B7D, #E11D48);
+      box-shadow: 0 5px 0 #9F1239;
+    }
+    .btn-call:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .transcript-box {
+      margin-top: 14px; padding: 11px 13px; border-radius: 15px;
+      background: rgba(6, 10, 22, 0.8); border: 1px solid rgba(125, 175, 255, 0.18);
+      min-height: 76px; max-height: 170px; overflow-y: auto; text-align: left;
+      font-size: 13px; line-height: 1.55; font-weight: 600;
+    }
+
+    /* Text Chat Panel */
+    .chat-card {
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 24px;
+      padding: 14px;
+    }
+    .chat-card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 900; }
+    .chat-log {
+      min-height: 130px; max-height: 260px; overflow-y: auto; display: flex;
+      flex-direction: column; gap: 8px; padding: 4px; margin-bottom: 10px;
+    }
+    .msg { max-width: 86%; padding: 9px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; font-weight: 600; }
+    .msg.ai { align-self: flex-start; background: rgba(30, 44, 78, 0.9); border: 1px solid rgba(148, 185, 255, 0.22); }
+    .msg.user { align-self: flex-end; background: linear-gradient(135deg, #38BDF8, #818CF8); color: #091120; font-weight: 800; }
+
+    .chat-row { display: flex; gap: 8px; }
+    .chat-in {
+      flex: 1; border: 1.5px solid var(--border); background: rgba(8, 13, 28, 0.9);
+      color: #FFF; border-radius: 13px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    .chat-send {
+      border: none; border-radius: 13px; padding: 0 18px; font-weight: 900; font-size: 14px;
+      background: linear-gradient(135deg, #FFD666, #FFB020); color: #2B1800; cursor: pointer; font-family: inherit;
+    }
+
+    /* Passcode Overlay */
+    .gate-overlay {
+      position: fixed; inset: 0; background: rgba(5, 9, 22, 0.85);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: none; place-items: center; padding: 18px; z-index: 1000;
+    }
+    .gate-overlay.open { display: grid; }
+    .gate-box {
+      width: 100%; max-width: 360px; background: #0E162B; border: 2px solid var(--cyan);
+      border-radius: 26px; padding: 26px 20px; text-align: center;
+    }
+    .gate-box input {
+      width: 160px; text-align: center; letter-spacing: 10px; font-size: 24px; font-weight: 900;
+      padding: 10px; border-radius: 14px; border: 2px solid var(--cyan);
+      background: #060B18; color: #FFE58F; margin: 12px 0; outline: none;
+    }
+
+    @media (max-width: 600px) {
+      .persona-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a class="pill" href="../">← 星星主页</a>
+        <h1>📻 星星星际电台 · 语音 &amp; 问答</h1>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="pill" href="../reactor/">☢️ 星星核电站</a>
+        <a class="pill" href="../english/">🐱 英语实验室</a>
+      </div>
+    </header>
+
+    <section class="persona-grid">
+      <button class="p-card active-sci" id="cardSci" onclick="selectPersona('science_buddy')">
+        <div class="p-top">
+          <div class="p-ava">🧑‍🔬</div>
+          <div>
+            <div class="p-name">小核 · 科学铁哥们</div>
+            <div class="p-tag">同龄化学迷小男孩 · 核电站副站长</div>
+          </div>
+        </div>
+        <p class="p-desc">跟你一起研究元素周期表、核反应堆焰色和宇宙脑洞，绝不搞大人说教！</p>
+      </button>
+
+      <button class="p-card" id="cardCat" onclick="selectPersona('meow_cat')">
+        <div class="p-top">
+          <div class="p-ava">🐱</div>
+          <div>
+            <div class="p-name">喵呜 · 英语小猫玩伴</div>
+            <div class="p-tag">三上英语口语陪练 · 爱撒娇喵～</div>
+          </div>
+        </div>
+        <p class="p-desc">只用三上课本里的简单词陪你叽里呱啦练英语对话，轻松又可爱喵！</p>
+      </button>
+    </section>
+
+    <!-- Live 5-Minute Voice Call Panel -->
+    <section class="stage" id="callStage">
+      <div class="card-wallet" id="walletBadge">
+        🎟️ 5 分钟电台通话卡：余 1 张（背 5 个新英语词 / 默对 1 个汉字自动 +1 张！）
+      </div>
+
+      <div class="orb-wrap" id="orbWrap">
+        <div class="orb-ring" id="orbRing"></div>
+        <div class="orb-core" id="orbCore">🧑‍🔬</div>
+      </div>
+
+      <div class="call-status" id="callStatus">点击下方拨通实时语音电话（单次限时 5 分钟）</div>
+      <div class="call-timer" id="callTimer">05:00 · 静音超过 1 分钟自动挂断省电</div>
+
+      <div class="call-btns">
+        <button class="btn-call" id="startCallBtn" onclick="startLiveCall()">📞 消耗 1 张卡 · 立即通话</button>
+        <button class="btn-call hangup" id="hangupBtn" onclick="hangupCall()" style="display:none;">📴 挂断电话</button>
+      </div>
+
+      <div class="transcript-box" id="transcriptBox">
+        <div style="color:#96AACB;">🎙️ 实时语音字幕区：接通后直接对着手机/iPad 说话，小核或喵呜会秒回声音和字幕！</div>
+      </div>
+    </section>
+
+    <!-- Always-On Text Chat (Ultra-Cheap Flash Mode) -->
+    <section class="chat-card">
+      <h2 id="chatTitle">💬 文字极速对讲（不消耗通话卡 · 随时问十万个为什么！）</h2>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-row">
+        <input class="chat-in" id="chatIn" placeholder="输入问题或按手机键盘麦克风语音转字..." />
+        <button class="chat-send" id="chatSendBtn" onclick="sendTextChat()">发送</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 1234 Passcode Gate -->
+  <div class="gate-overlay" id="gateOverlay">
+    <div class="gate-box">
+      <div style="font-size:46px;">📻🔐</div>
+      <h2 style="margin:6px 0 4px;">星星星际电台 · 暗号验证</h2>
+      <p style="margin:0;font-size:13px;color:#96AACB;font-weight:700;">请输入星星的 4 位秘密暗号（本机输一次就自动记住）</p>
+      <input id="gateInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+      <div id="gateErr" style="font-size:12.5px;color:#FF7B89;min-height:18px;font-weight:800;margin-bottom:8px;"></div>
+      <button class="btn-call" style="width:100%;" onclick="verifyGate()">✨ 解锁星际电台</button>
+    </div>
+  </div>
+
+  <script src="../shared/elements-hub.js"></script>
+  <script src="../shared/star-ai-widget.js"></script>
+  <script>
+    const AIHUB = window.StarAiHub;
+    let curPersona = new URLSearchParams(window.location.search).get("persona") === "meow_cat" ? "meow_cat" : "science_buddy";
+    const textHistory = { science_buddy: [], meow_cat: [] };
+
+    // Live Voice Call state
+    let ws = null;
+    let micStream = null;
+    let recCtx = null;
+    let playCtx = null;
+    let playNextTime = 0;
+    let callCountdown = 300;
+    let callInterval = null;
+    let activeSources = [];
+
+    function refreshWallet() {
+      const sum = AIHUB.getCallCardSummary();
+      document.getElementById("walletBadge").textContent =
+        `🎟️ 5 分钟电台通话卡：余 ${sum.available} 张（背 5 个新英语词 / 默对 1 个汉字自动 +1 张！）`;
+      const btn = document.getElementById("startCallBtn");
+      if (sum.available <= 0) {
+        btn.textContent = "🔋 通话卡用完啦 · 去背单词充能";
+      } else {
+        btn.textContent = `📞 消耗 1 张卡 · 拨通${curPersona === "meow_cat" ? "喵呜" : "小核"}`;
+      }
+    }
+
+    function selectPersona(p) {
+      if (ws) hangupCall();
+      curPersona = p;
+      const isCat = p === "meow_cat";
+      document.getElementById("cardSci").classList.toggle("active-sci", !isCat);
+      document.getElementById("cardCat").classList.toggle("active-cat", isCat);
+      const orb = document.getElementById("orbCore");
+      orb.classList.toggle("cat", isCat);
+      orb.textContent = isCat ? "🐱" : "🧑‍🔬";
+      document.getElementById("chatTitle").textContent = isCat
+        ? "💬 喵呜文字英语角（不消耗通话卡 · 随时用三上英语逗小猫喵！）"
+        : "💬 小核文字对讲机（不消耗通话卡 · 随时问化学和核物理脑洞！）";
+      refreshWallet();
+      renderTextLog();
+    }
+
+    // Passcode check
+    function ensureGate() {
+      if (AIHUB.getPasscode() !== "1234") {
+        document.getElementById("gateOverlay").classList.add("open");
+      }
+    }
+    async function verifyGate() {
+      const val = document.getElementById("gateInput").value.trim();
+      try {
+        const r = await fetch("/api/ai/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ passcode: val })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          AIHUB.setPasscode(val);
+          document.getElementById("gateOverlay").classList.remove("open");
+          return;
+        }
+        document.getElementById("gateErr").textContent = d.msg || "暗号不对哦！";
+      } catch {
+        if (val === "1234") {
+          AIHUB.setPasscode(val);
+          document.getElementById("gateOverlay").classList.remove("open");
+        } else {
+          document.getElementById("gateErr").textContent = "暗号不对哦，再试试那 4 位数字！";
+        }
+      }
+    }
+    document.getElementById("gateInput").addEventListener("keydown", e => { if (e.key === "Enter") verifyGate(); });
+
+    // =========================================================================
+    // Real-Time Gemini 3.8 Live Voice Call (16kHz PCM Mic -> WS -> 24kHz PCM Speaker)
+    // =========================================================================
+    function appendTranscript(who, text) {
+      const box = document.getElementById("transcriptBox");
+      const div = document.createElement("div");
+      div.style.marginBottom = "4px";
+      div.innerHTML = who === "user"
+        ? `<span style="color:#FFD666;font-weight:900;">🌟 星星：</span>${text}`
+        : who === "ai"
+          ? `<span style="color:#7DD3FC;font-weight:900;">${curPersona === "meow_cat" ? "🐱 喵呜" : "🧑‍🔬 小核"}：</span>${text}`
+          : `<span style="color:#96AACB;">📡 ${text}</span>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function floatTo16BitPCM(float32Array) {
+      const buf = new ArrayBuffer(float32Array.length * 2);
+      const view = new DataView(buf);
+      for (let i = 0; i < float32Array.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32Array[i]));
+        view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Uint8Array(buf);
+    }
+
+    function downsampleTo16k(buffer, sampleRate) {
+      if (sampleRate === 16000) return buffer;
+      const ratio = sampleRate / 16000;
+      const newLen = Math.round(buffer.length / ratio);
+      const out = new Float32Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        out[i] = buffer[Math.min(buffer.length - 1, Math.round(i * ratio))];
+      }
+      return out;
+    }
+
+    function bytesToBase64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function playPcm24k(b64) {
+      if (!playCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        playCtx = new AC({ sampleRate: 24000 });
+        playNextTime = playCtx.currentTime;
+      }
+      if (playCtx.state === "suspended") playCtx.resume();
+      const bin = atob(b64);
+      const len = bin.length / 2;
+      const f32 = new Float32Array(len);
+      for (let i = 0; i < len; i++) {
+        let v = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8);
+        if (v >= 0x8000) v -= 0x10000;
+        f32[i] = v / 32768;
+      }
+      const audioBuf = playCtx.createBuffer(1, len, 24000);
+      audioBuf.getChannelData(0).set(f32);
+      const src = playCtx.createBufferSource();
+      src.buffer = audioBuf;
+      src.connect(playCtx.destination);
+      const now = playCtx.currentTime;
+      if (playNextTime < now) playNextTime = now + 0.02;
+      src.start(playNextTime);
+      playNextTime += audioBuf.duration;
+      activeSources.push(src);
+      src.onended = () => { activeSources = activeSources.filter(s => s !== src); };
+    }
+
+    function clearPlayback() {
+      activeSources.forEach(s => { try { s.stop(); } catch {} });
+      activeSources = [];
+      if (playCtx) playNextTime = playCtx.currentTime;
+    }
+
+    async function startLiveCall() {
+      const cardSum = AIHUB.getCallCardSummary();
+      if (cardSum.available <= 0) {
+        alert("5 分钟通话卡已经用完啦！去英语实验室新背 5 个单词，或者去汉字实验室默对 1 个生字，就能马上充回 +1 张通话卡哦！");
+        return;
+      }
+
+      const statusEl = document.getElementById("callStatus");
+      document.getElementById("transcriptBox").innerHTML = "";
+      statusEl.textContent = "📡 正在申请麦克风并接通星际电台...";
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch {
+        statusEl.textContent = "❌ 没有拿到麦克风权限哦，请在浏览器弹窗点「允许」后再拨！";
+        return;
+      }
+
+      const AC = window.AudioContext || window.webkitAudioContext;
+      playCtx = new AC({ sampleRate: 24000 });
+      playNextTime = playCtx.currentTime;
+
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const pass = encodeURIComponent(AIHUB.getPasscode() || "1234");
+      const litCount = window.StarElementsHub ? window.StarElementsHub.getSummary().litCount : 1;
+      const ctxStr = encodeURIComponent(`星星目前已点亮 ${litCount}/118 颗元素`);
+      ws = new WebSocket(`${proto}//${location.host}/ws/ai-live?passcode=${pass}&persona=${curPersona}&ctx=${ctxStr}`);
+
+      let cardCharged = false;
+      ws.onmessage = evt => {
+        const msg = JSON.parse(evt.data);
+        if (msg.type === "ready") {
+          if (!cardCharged) {
+            AIHUB.consumeCallCard();
+            cardCharged = true;
+            refreshWallet();
+          }
+          document.getElementById("callStage").classList.add("calling");
+          document.getElementById("startCallBtn").style.display = "none";
+          document.getElementById("hangupBtn").style.display = "inline-block";
+          statusEl.textContent = curPersona === "meow_cat" ? "🐱 喵呜已接通！快用英语打招呼吧～" : "🧑‍🔬 小核已接通！直接说话聊天吧～";
+          appendTranscript("sys", "通话已接通！（5 分钟自动计时开始）");
+
+          // Start streaming 16kHz PCM microphone audio
+          recCtx = new AC();
+          const srcNode = recCtx.createMediaStreamSource(micStream);
+          const proc = recCtx.createScriptProcessor(4096, 1, 1);
+          proc.onaudioprocess = e => {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            const input = e.inputBuffer.getChannelData(0);
+            const pcm16 = floatTo16BitPCM(downsampleTo16k(input, recCtx.sampleRate));
+            ws.send(JSON.stringify({ type: "audio", data: bytesToBase64(pcm16) }));
+          };
+          srcNode.connect(proc);
+          proc.connect(recCtx.destination);
+
+          callCountdown = msg.maxSeconds || 300;
+          clearInterval(callInterval);
+          callInterval = setInterval(() => {
+            callCountdown = Math.max(0, callCountdown - 1);
+            const mm = String(Math.floor(callCountdown / 60)).padStart(2, "0");
+            const ss = String(callCountdown % 60).padStart(2, "0");
+            document.getElementById("callTimer").textContent = `⏱️ 剩余 ${mm}:${ss} · 实时通话中`;
+          }, 1000);
+        } else if (msg.type === "audio" && msg.data) {
+          playPcm24k(msg.data);
+        } else if (msg.type === "interrupted") {
+          clearPlayback();
+        } else if (msg.type === "user_text" && msg.text) {
+          appendTranscript("user", msg.text);
+        } else if (msg.type === "ai_text" && msg.text) {
+          appendTranscript("ai", msg.text);
+        } else if (msg.type === "error") {
+          appendTranscript("sys", msg.msg || "接通失败");
+          statusEl.textContent = msg.msg || "接通失败";
+          hangupCall(true);
+        } else if (msg.type === "ended") {
+          appendTranscript("sys", msg.reason || "通话已结束");
+          statusEl.textContent = msg.reason || "通话已结束";
+          hangupCall(true);
+        }
+      };
+
+      ws.onerror = () => {
+        statusEl.textContent = "📡 语音专线还没连上哦（等本地哈基米配好 Nginx 和 Vertex3 密钥就能打通啦！）";
+        hangupCall(true);
+      };
+      ws.onclose = () => hangupCall(true);
+    }
+
+    function hangupCall(silent = false) {
+      clearInterval(callInterval);
+      clearPlayback();
+      if (ws) {
+        try { if (!silent && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "hangup" })); } catch {}
+        try { ws.close(); } catch {}
+        ws = null;
+      }
+      if (recCtx) { try { recCtx.close(); } catch {} recCtx = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      document.getElementById("callStage").classList.remove("calling");
+      document.getElementById("startCallBtn").style.display = "inline-block";
+      document.getElementById("hangupBtn").style.display = "none";
+      document.getElementById("callTimer").textContent = "05:00 · 静音超过 1 分钟自动挂断省电";
+      if (!silent) document.getElementById("callStatus").textContent = "通话已挂断，随时可以再拨或用下方文字免费聊！";
+    }
+
+    // =========================================================================
+    // Text Chat (Flash Mode)
+    // =========================================================================
+    function renderTextLog() {
+      const log = document.getElementById("chatLog");
+      const list = textHistory[curPersona];
+      if (!list.length) {
+        list.push({
+          role: "model",
+          text: curPersona === "meow_cat"
+            ? "Meow! Hello Star! 🐱✨ 我是英语小猫喵呜～你可以直接跟我用三上英语聊两句，比如告诉我 'I like apples!' 喵！"
+            : "哈喽星星站长！🧑‍🔬⚡ 我是小核，平时文字对讲不花通话卡，有什么化学、核电站或宇宙脑洞随便砸过来！"
+        });
+      }
+      log.innerHTML = list.map(m => `<div class="msg ${m.role === "user" ? "user" : "ai"}">${m.text}</div>`).join("");
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function sendTextChat() {
+      const inp = document.getElementById("chatIn");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      const list = textHistory[curPersona];
+      list.push({ role: "user", text });
+      list.push({ role: "model", text: curPersona === "meow_cat" ? "喵呜正在竖耳朵想..." : "滋滋——小核正在回复..." });
+      renderTextLog();
+
+      try {
+        const res = await fetch("/api/ai/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            passcode: AIHUB.getPasscode() || "1234",
+            persona: curPersona,
+            context: { page: "radio", litCount: window.StarElementsHub ? window.StarElementsHub.getSummary().litCount : 1 },
+            history: list.slice(0, -2),
+            message: text
+          })
+        });
+        const d = await res.json();
+        list[list.length - 1].text = d.ok ? d.reply : (d.msg || "信号稍微卡了一下，再发一次吧！");
+      } catch {
+        list[list.length - 1].text = "电台后台还在等本地哈基米配好 Nginx 和 Vertex3 密钥哦，连上之后立刻就能聊！";
+      }
+      renderTextLog();
+    }
+    document.getElementById("chatIn").addEventListener("keydown", e => { if (e.key === "Enter") sendTextChat(); });
+
+    // Boot
+    ensureGate();
+    selectPersona(curPersona);
+  </script>
+</body>
+</html>

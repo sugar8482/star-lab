@@ -1,0 +1,2766 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>喵呜单词实验室 · 三上英语大闯关 🐱🧪</title>
+  <style>
+    :root {
+      --bg-cream: #FFFBF0;
+      --bg-sky: #F0F7FF;
+      --card-white: #FFFFFF;
+      --ink: #2B3445;
+      --ink-soft: #68758C;
+      --line: #E4ECF7;
+      --mint: #2ECC8B;
+      --mint-dark: #1FA46D;
+      --mint-bg: #E7FBF2;
+      --sky: #3B9EFF;
+      --sky-dark: #2079D8;
+      --sky-bg: #EAF5FF;
+      --sunny: #FFB830;
+      --sunny-dark: #E09308;
+      --sunny-bg: #FFF6DF;
+      --coral: #FF6B7A;
+      --coral-dark: #DF4656;
+      --coral-bg: #FFECEE;
+      --berry: #9B6BFF;
+      --berry-dark: #7847E0;
+      --berry-bg: #F3ECFF;
+      --peach: #FF8759;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "Quicksand", "Nunito", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 206, 115, 0.25) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(130, 195, 255, 0.26) 0%, transparent 34%),
+        radial-gradient(circle at 82% 86%, rgba(169, 138, 255, 0.2) 0%, transparent 36%),
+        linear-gradient(180deg, #F3F9FF 0%, #FFFBF0 56%, #FFF8EC 100%);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .app-shell {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(38px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2.5px solid #E3EEFF;
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(59, 158, 255, 0.08);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFE49E, #FFB830);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 3px 0 var(--sunny-dark);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.01em;
+      color: #243046;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .top-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      border: 2px solid transparent;
+    }
+
+    .pill-star {
+      background: var(--sunny-bg);
+      color: #B77100;
+      border-color: #FFE099;
+    }
+
+    .pill-elem {
+      background: var(--berry-bg);
+      color: var(--berry-dark);
+      border-color: #DECFFF;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .pill-elem:active { transform: scale(0.95); }
+
+    .pill-accent {
+      background: var(--sky-bg);
+      color: var(--sky-dark);
+      border-color: #C7E3FF;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    /* 3D Cartoon Buttons */
+    .btn-3d {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: 16px;
+      padding: 11px 18px;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+
+    .btn-3d:active {
+      transform: translateY(3px);
+    }
+
+    .btn-sky {
+      background: var(--sky);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--sky-dark);
+    }
+    .btn-sky:active { box-shadow: 0 1px 0 var(--sky-dark); }
+
+    .btn-mint {
+      background: var(--mint);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--mint-dark);
+    }
+    .btn-mint:active { box-shadow: 0 1px 0 var(--mint-dark); }
+
+    .btn-sunny {
+      background: var(--sunny);
+      color: #4A3000;
+      box-shadow: 0 4px 0 var(--sunny-dark);
+    }
+    .btn-sunny:active { box-shadow: 0 1px 0 var(--sunny-dark); }
+
+    .btn-coral {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--coral-dark);
+    }
+    .btn-coral:active { box-shadow: 0 1px 0 var(--coral-dark); }
+
+    .btn-berry {
+      background: var(--berry);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--berry-dark);
+    }
+    .btn-berry:active { box-shadow: 0 1px 0 var(--berry-dark); }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 2px solid var(--line);
+      box-shadow: 0 4px 0 #D5E0F0;
+    }
+    .btn-ghost:active { box-shadow: 0 1px 0 #D5E0F0; }
+
+    /* Mascot Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F4FAFF 100%);
+      border: 3px solid #D9EAFF;
+      border-radius: var(--radius-xl);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 10px 0 #DFECFC, 0 16px 32px rgba(45, 120, 210, 0.08);
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .cat-avatar {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      background: #FFF4D6;
+      border-radius: 24px;
+      border: 3px solid #FFD875;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 5px 0 #F2BE42;
+      animation: floatBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .hero-speech h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: #202B3D;
+    }
+
+    .hero-speech p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Element Badges Bar */
+    .elem-drawer {
+      background: #FFFFFF;
+      border: 2.5px solid #EAE2FF;
+      border-radius: 22px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 0 #EFE9FF;
+      display: none;
+    }
+    .elem-drawer.open { display: block; animation: popIn 0.2s ease; }
+
+    .elem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .elem-tile {
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 2px solid #E5E9F2;
+      background: #F8FAFC;
+      opacity: 0.48;
+      transition: all 0.2s ease;
+    }
+
+    .elem-tile.unlocked {
+      opacity: 1;
+      background: linear-gradient(145deg, #FFFDF5, #FFF2CC);
+      border-color: #FFC94D;
+      box-shadow: 0 3px 0 #F0B429;
+    }
+
+    .elem-num { font-size: 10px; font-weight: 800; color: #7C8BA1; }
+    .elem-sym { font-size: 20px; font-weight: 900; color: #2B3445; line-height: 1.15; }
+    .elem-name { font-size: 11px; font-weight: 700; color: #556278; }
+
+    /* Unit Grid */
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .unit-card {
+      background: #FFFFFF;
+      border: 3px solid var(--u-border, #DCE9FA);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 7px 0 var(--u-shadow, #DCE9FA), 0 12px 24px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .unit-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .unit-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .unit-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--u-bg, #EAF5FF);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .unit-tag {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--u-accent, #2079D8);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .unit-name {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 2px 0;
+      color: #222C3C;
+    }
+
+    .unit-count {
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .prog-wrap {
+      background: #EEF3FA;
+      height: 11px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prog-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--mint), #5CE6A8);
+      transition: width 0.35s ease;
+    }
+
+    .unit-btns {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr auto;
+      gap: 8px;
+    }
+
+    .unit-btns .btn-3d {
+      padding: 9px 10px;
+      font-size: 13.5px;
+      border-radius: 13px;
+    }
+
+    /* Stage Views */
+    .stage-panel {
+      background: #FFFFFF;
+      border: 3px solid #DCEBFA;
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: 0 10px 0 #DCEBFA, 0 18px 38px rgba(35, 95, 180, 0.08);
+      animation: popIn 0.22s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stage-progress-track {
+      flex: 1;
+      min-width: 150px;
+      height: 14px;
+      background: #EDF2F9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #E1EAF5;
+    }
+
+    .stage-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3B9EFF, #2ECC8B);
+      border-radius: 999px;
+      transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Group Selector Chips */
+    .group-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #EBF1F8;
+    }
+
+    .group-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid #DCE7F5;
+      background: #F7FAFF;
+      color: #53627C;
+      transition: all 0.15s ease;
+    }
+
+    .group-chip.active {
+      background: var(--sky);
+      color: #fff;
+      border-color: var(--sky-dark);
+      box-shadow: 0 3px 0 var(--sky-dark);
+    }
+
+    .group-chip.done {
+      border-color: #9EE8C8;
+      background: #EDFCF5;
+      color: #188656;
+    }
+    .group-chip.done.active {
+      background: var(--mint);
+      color: #fff;
+      border-color: var(--mint-dark);
+    }
+
+    /* Flashcard (Learn Step) */
+    .flashcard {
+      background: linear-gradient(180deg, #FAFDFF 0%, #FFFDF6 100%);
+      border: 3px solid #E2EEFC;
+      border-radius: 26px;
+      padding: 26px 20px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .card-step-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--sunny-bg);
+      color: #B26E00;
+      font-weight: 800;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    .card-emoji {
+      font-size: 62px;
+      line-height: 1.1;
+      margin: 6px 0 10px;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.08));
+    }
+
+    .card-zh {
+      font-size: 25px;
+      font-weight: 900;
+      color: #232E42;
+      margin-bottom: 6px;
+    }
+
+    .card-hint-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #F0ECFF;
+      color: #6E44D9;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .card-en-word {
+      font-size: clamp(30px, 6vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      margin: 10px 0 6px;
+      line-height: 1.25;
+      word-break: break-word;
+      transition: filter 0.2s ease;
+    }
+
+    .card-en-word.masked {
+      filter: blur(11px);
+    }
+
+    .vowel-ch { color: #FF5D73; }
+    .cons-ch { color: #243B6B; }
+    .punct-ch { color: #8FA0B8; }
+
+    .card-letter-count {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .audio-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .learn-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .learn-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #DCE6F2;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .learn-dot.active {
+      width: 28px;
+      border-radius: 999px;
+      background: var(--sky);
+    }
+    .learn-dot.viewed {
+      background: #9BE6C4;
+    }
+
+    /* Spelling Arena (Fill Letter by Letter!) */
+    .quiz-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #EEF4FC;
+      padding: 4px;
+      border-radius: 999px;
+      border: 2px solid #DCE8F8;
+    }
+
+    .mode-opt {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #5D6E8A;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .mode-opt.active {
+      background: #FFFFFF;
+      color: var(--sky-dark);
+      box-shadow: 0 2px 6px rgba(32, 121, 216, 0.16);
+    }
+
+    .combo-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFF0C2, #FFD466);
+      color: #8C5300;
+      font-weight: 900;
+      font-size: 13px;
+      box-shadow: 0 3px 0 #E6AC27;
+    }
+
+    .prompt-box {
+      background: linear-gradient(180deg, #F9FCFF 0%, #FFFDF7 100%);
+      border: 2.5px solid #E2EEFC;
+      border-radius: 24px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .prompt-emoji {
+      font-size: 48px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .prompt-zh {
+      font-size: clamp(22px, 4.5vw, 30px);
+      font-weight: 900;
+      color: #1F2A3C;
+      margin-bottom: 6px;
+    }
+
+    /* Letter Slots */
+    .words-slots-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px 18px;
+      margin: 18px 0 14px;
+      padding: 8px 4px;
+    }
+
+    .word-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      position: relative;
+    }
+
+    .word-group.active-word::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: 4px;
+      right: 4px;
+      height: 3.5px;
+      border-radius: 99px;
+      background: var(--sky);
+      opacity: 0.55;
+    }
+
+    .letter-slot {
+      width: 44px;
+      height: 54px;
+      border-radius: 14px;
+      border: 3px solid #CBD9EE;
+      background: #FFFFFF;
+      box-shadow: 0 4px 0 #D8E4F5;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      font-weight: 900;
+      color: #22324E;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.12s ease;
+    }
+
+    .letter-slot.compact {
+      width: 36px;
+      height: 46px;
+      font-size: 21px;
+      border-radius: 11px;
+    }
+
+    .letter-slot.current {
+      border-color: var(--sky);
+      background: #F0F8FF;
+      box-shadow: 0 4px 0 var(--sky-dark), 0 0 0 4px rgba(59, 158, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .letter-slot.filled {
+      border-color: #7DBBFF;
+      background: #F8FBFF;
+    }
+
+    .letter-slot.correct {
+      border-color: var(--mint);
+      background: var(--mint-bg);
+      color: #117A4E;
+      box-shadow: 0 4px 0 var(--mint-dark);
+      animation: bounceWin 0.36s ease;
+    }
+
+    .letter-slot.wrong {
+      border-color: var(--coral);
+      background: var(--coral-bg);
+      color: #C82337;
+      box-shadow: 0 4px 0 var(--coral-dark);
+      animation: shakeSlot 0.36s ease;
+    }
+
+    .cap-mark {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #96A7C2;
+      pointer-events: none;
+    }
+
+    .punct-slot {
+      font-size: 26px;
+      font-weight: 900;
+      color: #7A8CA8;
+      padding: 0 2px;
+      align-self: flex-end;
+      margin-bottom: 6px;
+    }
+
+    @keyframes bounceWin {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16) translateY(-5px); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeSlot {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Feedback Banner */
+    .feedback-bar {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      text-align: center;
+      flex-wrap: wrap;
+    }
+
+    .fb-good { color: #158856; }
+    .fb-oops { color: #D63649; }
+
+    /* Tile Tray (Scramble Blocks Mode) */
+    .tile-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 12px;
+      background: #F5F9FF;
+      border: 2.5px dashed #CFE1FA;
+      border-radius: 22px;
+      min-height: 84px;
+    }
+
+    .tile-btn {
+      width: 52px;
+      height: 56px;
+      border-radius: 16px;
+      border: 2.5px solid #FFD073;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFE9B3 100%);
+      box-shadow: 0 5px 0 #E8A92B;
+      font-size: 25px;
+      font-weight: 900;
+      color: #4A3200;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .tile-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #E8A92B;
+    }
+
+    .tile-btn.used {
+      opacity: 0.22;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    /* On-Screen Cartoon QWERTY Keyboard */
+    .kb-wrap {
+      background: #F3F7FD;
+      border: 2.5px solid #DCE8F7;
+      border-radius: 22px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .kb-key {
+      flex: 1;
+      max-width: 58px;
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid #D2E0F2;
+      background: #FFFFFF;
+      box-shadow: 0 4px 0 #C5D6EC;
+      font-size: 19px;
+      font-weight: 900;
+      color: #253551;
+      cursor: pointer;
+      font-family: inherit;
+      display: grid;
+      place-items: center;
+      transition: transform 0.06s ease, background 0.1s ease;
+    }
+
+    .kb-key:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #C5D6EC;
+      background: #EAF4FF;
+    }
+
+    .kb-key.kb-wide {
+      max-width: 92px;
+      flex: 1.5;
+      font-size: 14px;
+      background: #FFF3D6;
+      border-color: #F5CE78;
+      box-shadow: 0 4px 0 #E3B34C;
+      color: #6E4700;
+    }
+
+    .quiz-tools-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Word Wall / Mistake List */
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .wall-item {
+      background: #FAFCFF;
+      border: 2px solid #E1ECF9;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .wall-item:hover {
+      border-color: var(--sky);
+      transform: translateY(-1px);
+    }
+
+    .wall-en {
+      font-size: 17px;
+      font-weight: 900;
+      color: #203152;
+    }
+    .wall-en.blurred {
+      filter: blur(7px);
+    }
+
+    .wall-zh {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    /* Celebration Screen */
+    .win-box {
+      text-align: center;
+      padding: 26px 16px;
+    }
+
+    .win-trophy {
+      font-size: 74px;
+      margin-bottom: 8px;
+      animation: bounceWin 0.6s ease;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.5s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(85vh) rotate(540deg); opacity: 0; }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell { padding: calc(10px + env(safe-area-inset-top)) 10px calc(30px + env(safe-area-inset-bottom)); }
+      .topbar { border-radius: 20px; padding: 8px 10px; gap: 6px; margin-bottom: 12px; }
+      .brand-title { font-size: 15px; }
+      .brand-sub { display: none; }
+      .pill-stat { padding: 5px 9px; font-size: 12px; }
+      .stage-panel { padding: 14px 10px; border-radius: 22px; }
+      .letter-slot {
+        width: 34px;
+        height: 44px;
+        font-size: 20px;
+        border-radius: 10px;
+      }
+      .letter-slot.compact {
+        width: 28px;
+        height: 38px;
+        font-size: 16px;
+        border-radius: 8px;
+      }
+      .kb-wrap { padding: 8px 4px; gap: 6px; }
+      .kb-key {
+        min-width: 0;
+        padding: 0;
+        height: 42px;
+        font-size: 16px;
+        border-radius: 9px;
+      }
+      .kb-key.kb-wide { font-size: 12px; }
+      .kb-row { gap: 3px; }
+      .unit-btns {
+        grid-template-columns: 1fr 1fr;
+      }
+      .unit-btns .btn-wall {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <div class="topbar">
+      <div class="brand" onclick="goHome()">
+        <div class="brand-logo">🐱</div>
+        <div>
+          <div class="brand-title">喵呜单词实验室</div>
+          <div class="brand-sub">三上英语同步闯关 · 看完按字母填一填</div>
+        </div>
+      </div>
+      <div class="top-stats">
+        <a href="../" id="backPortalLink" class="pill-stat" style="text-decoration:none;background:#F3F6FB;color:#52627A;border-color:#DCE5F2;">← 工坊</a>
+        <div class="pill-stat pill-accent" onclick="toggleAccent()" id="accentBtn" title="点击切换英式/美式发音">
+          🔊 英音
+        </div>
+        <div class="pill-stat pill-star" onclick="openUnifiedElements()" style="cursor:pointer;" id="starCountEl" title="可用星星：去元素周期表点亮与升级元素">⭐ 0</div>
+        <div class="pill-stat" onclick="window.location.href='../reactor/'" style="cursor:pointer;background:#ECFDF5;color:#047857;border-color:#A7F3D0;" id="powerCountEl" title="发电能量：去核电站给星光小镇供电">⚡ 0</div>
+        <div class="pill-stat pill-elem" onclick="openUnifiedElements()" id="elemBadgeBtn">
+          ⚛️ 元素表
+        </div>
+      </div>
+    </div>
+
+    <!-- Periodic Table Element Badges Drawer (Easter egg for 星星!) -->
+    <div class="elem-drawer" id="elemDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="font-weight:900;font-size:15px;color:#4B3299;">
+          🧪 英语学习勋章 · 学习能量请看统一元素馆
+        </div>
+        <button class="btn-3d btn-ghost" style="padding:5px 11px;font-size:12px;" onclick="toggleElemDrawer()">收起</button>
+      </div>
+      <div class="elem-grid" id="elemGrid"></div>
+    </div>
+
+    <!-- Main Dynamic Container -->
+    <div id="mainView"></div>
+  </div>
+
+  <script src="../shared/elements-hub.js"></script>
+  <script>
+    // =========================================================================
+    // 2024 新版沪教版（上海教育出版社）三年级上册《三上单词小考》100% 完整核对词库
+    // =========================================================================
+    const UNITS = [
+      {
+        id: "u1",
+        tag: "Unit 1",
+        title: "问候与心情 · Feelings",
+        icon: "😊",
+        color: "#EAF5FF",
+        border: "#BEE0FF",
+        shadow: "#CBE5FF",
+        accent: "#1F7AE0",
+        words: [
+          { no: 1, zh: "开心的", en: "happy", emoji: "😄" },
+          { no: 2, zh: "伤心的", en: "sad", emoji: "😢" },
+          { no: 3, zh: "生气的", en: "angry", emoji: "😠" },
+          { no: 4, zh: "疲倦的", en: "tired", emoji: "🥱" },
+          { no: 5, zh: "男孩", en: "boy", emoji: "👦" },
+          { no: 6, zh: "女孩", en: "girl", emoji: "👧" },
+          { no: 7, zh: "你；你们", en: "you", emoji: "🫵" },
+          { no: 8, zh: "是", en: "are", hint: "搭配 you / 复数 (you are)", emoji: "✨" },
+          { no: 9, zh: "不，没有", en: "not", emoji: "🙅" },
+          { no: 10, zh: "我", en: "I", hint: "主格大写 (I am...)", emoji: "🙋" },
+          { no: 11, zh: "是", en: "am", hint: "搭配 I (I am)", emoji: "🌟" },
+          { no: 12, zh: "冷的", en: "cold", emoji: "🥶" },
+          { no: 13, zh: "对；好；行", en: "OK", hint: "两个字母都大写", emoji: "👌" },
+          { no: 14, zh: "允许；让", en: "let", emoji: "🤝" },
+          { no: 15, zh: "找到", en: "find", emoji: "🔍" },
+          { no: 16, zh: "铅笔", en: "pencil", emoji: "✏️" },
+          { no: 17, zh: "一；一个", en: "a", hint: "1个字母 (元音音素前用 an)", emoji: "1️⃣" },
+          { no: 18, zh: "也；太", en: "too", emoji: "➕" },
+          { no: 19, zh: "开始", en: "start", emoji: "🏁" },
+          { no: 20, zh: "再次；又一次", en: "again", emoji: "🔄" },
+          { no: 21, zh: "傍晚；晚上", en: "evening", emoji: "🌆" },
+          { no: 22, zh: "关上窗户", en: "close the window", hint: "短语 · 3个词", emoji: "🪟" },
+          { no: 23, zh: "看黑板", en: "look at the blackboard", hint: "短语 · 4个词", emoji: "🧑‍🏫" },
+          { no: 24, zh: "上午好。你好吗？", en: "Good morning. How are you?", hint: "句子 · 标点已自动填好", emoji: "☀️" },
+          { no: 25, zh: "很好，谢谢。", en: "Fine, thank you.", hint: "句子 · 标点已自动填好", emoji: "💛" }
+        ]
+      },
+      {
+        id: "u2",
+        tag: "Unit 2",
+        title: "我的家庭 · My Family",
+        icon: "👨‍👩‍👦",
+        color: "#FFF3E6",
+        border: "#FFD8B0",
+        shadow: "#FFE0BF",
+        accent: "#E0721A",
+        words: [
+          { no: 1, zh: "祖父", en: "grandfather", hint: "正式词 · 11个字母 (grand+father)", emoji: "👴" },
+          { no: 2, zh: "祖母", en: "grandmother", hint: "正式词 · 11个字母 (grand+mother)", emoji: "👵" },
+          { no: 3, zh: "爸爸", en: "father", hint: "正式词 · 6个字母", emoji: "👨" },
+          { no: 4, zh: "妈妈", en: "mother", hint: "Unit 2 正式词 · 6个字母", emoji: "👩" },
+          { no: 5, zh: "姐妹", en: "sister", emoji: "👧" },
+          { no: 6, zh: "哥弟", en: "brother", emoji: "👦" },
+          { no: 7, zh: "我", en: "me", hint: "宾格 · 2个字母 (This is me.)", emoji: "🧒" },
+          { no: 8, zh: "家庭", en: "family", emoji: "🏠" },
+          { no: 9, zh: "我的", en: "my", emoji: "💝" },
+          { no: 10, zh: "这，这个", en: "this", emoji: "👇" },
+          { no: 11, zh: "和", en: "and", emoji: "🔗" },
+          { no: 12, zh: "她", en: "she", emoji: "👩" },
+          { no: 13, zh: "他", en: "he", emoji: "👨" },
+          { no: 14, zh: "谁", en: "who", emoji: "❓" },
+          { no: 15, zh: "双胞胎之一", en: "twin", emoji: "👯" },
+          { no: 16, zh: "小的", en: "small", emoji: "🐣" },
+          { no: 17, zh: "大的", en: "big", emoji: "🐘" }
+        ]
+      },
+      {
+        id: "u3",
+        tag: "Unit 3",
+        title: "五官与外貌 · My Face",
+        icon: "💇",
+        color: "#F3ECFF",
+        border: "#D8C4FF",
+        shadow: "#E1D2FF",
+        accent: "#7847E0",
+        words: [
+          { no: 1, zh: "头", en: "head", emoji: "🙂" },
+          { no: 2, zh: "眼睛", en: "eye", emoji: "👁️" },
+          { no: 3, zh: "耳朵", en: "ear", emoji: "👂" },
+          { no: 4, zh: "嘴巴", en: "mouth", emoji: "👄" },
+          { no: 5, zh: "头发", en: "hair", emoji: "💇" },
+          { no: 6, zh: "鼻子", en: "nose", emoji: "👃" },
+          { no: 7, zh: "脸", en: "face", emoji: "😊" },
+          { no: 8, zh: "理发；发型", en: "haircut", hint: "合成词 hair + cut", emoji: "✂️" },
+          { no: 9, zh: "长的", en: "long", emoji: "📏" },
+          { no: 10, zh: "但是", en: "but", emoji: "↔️" },
+          { no: 11, zh: "喜欢", en: "like", emoji: "❤️" },
+          { no: 12, zh: "看见", en: "see", emoji: "👀" },
+          { no: 13, zh: "现在", en: "now", emoji: "⏰" },
+          { no: 14, zh: "坐", en: "sit", emoji: "🪑" },
+          { no: 15, zh: "椅子", en: "chair", emoji: "🪑" },
+          { no: 16, zh: "请", en: "please", emoji: "🙏" },
+          { no: 17, zh: "有", en: "have", hint: "动词原形 (I have...)", emoji: "🤲" },
+          { no: 18, zh: "短的", en: "short", emoji: "📐" },
+          { no: 19, zh: "妈妈", en: "mum", hint: "Unit 3 口语词 · 3个字母", emoji: "👩‍👦" },
+          { no: 20, zh: "你看起来很棒！", en: "You look great!", hint: "句子 · 3个词", emoji: "🌟" }
+        ]
+      },
+      {
+        id: "u4",
+        tag: "Unit 4",
+        title: "公园运动乐 · Have Fun",
+        icon: "🛹",
+        color: "#E7FBF2",
+        border: "#B3EED5",
+        shadow: "#C4F2DF",
+        accent: "#189A62",
+        words: [
+          { no: 1, zh: "跳绳", en: "skip", emoji: "🪢" },
+          { no: 2, zh: "跑", en: "run", emoji: "🏃" },
+          { no: 3, zh: "放风筝", en: "fly a kite", hint: "短语 · 3个词", emoji: "🪁" },
+          { no: 4, zh: "滑滑板", en: "skateboard", hint: "合成词 skate + board", emoji: "🛹" },
+          { no: 5, zh: "骑自行车", en: "ride a bike", hint: "短语 · 3个词", emoji: "🚲" },
+          { no: 6, zh: "孩子(复)", en: "children", hint: "child 的复数", emoji: "👧👦" },
+          { no: 7, zh: "在……里面", en: "in", emoji: "📦" },
+          { no: 8, zh: "公园", en: "park", emoji: "🏞️" },
+          { no: 9, zh: "能够", en: "can", emoji: "💪" },
+          { no: 10, zh: "有趣的", en: "fun", emoji: "🎉" },
+          { no: 11, zh: "快的；快；快速", en: "fast", emoji: "⚡" },
+          { no: 12, zh: "帮助", en: "help", emoji: "🆘" },
+          { no: 13, zh: "取(或带来)", en: "get", hint: "3个字母", emoji: "🤲" },
+          { no: 14, zh: "带来", en: "bring", hint: "5个字母", emoji: "🎁" },
+          { no: 15, zh: "跳", en: "jump", emoji: "🦘" },
+          { no: 16, zh: "想做某事", en: "want to", hint: "短语 · 2个词 (want to + 动词)", emoji: "💭" },
+          { no: 17, zh: "喂，你好。", en: "Hello.", hint: "打招呼 · 5个字母", emoji: "👋" }
+        ]
+      },
+      {
+        id: "u5",
+        tag: "Unit 5",
+        title: "美味食物 · Yummy Food",
+        icon: "🍎",
+        color: "#FFECEE",
+        border: "#FFC4CB",
+        shadow: "#FFD2D7",
+        accent: "#DF4656",
+        words: [
+          { no: 1, zh: "牛奶", en: "milk", emoji: "🥛" },
+          { no: 2, zh: "果汁", en: "juice", emoji: "🧃" },
+          { no: 3, zh: "西红柿", en: "tomato", emoji: "🍅" },
+          { no: 4, zh: "胡萝卜", en: "carrot", emoji: "🥕" },
+          { no: 5, zh: "苹果", en: "apple", emoji: "🍎" },
+          { no: 6, zh: "香蕉", en: "banana", emoji: "🍌" },
+          { no: 7, zh: "葡萄", en: "grape", emoji: "🍇" },
+          { no: 8, zh: "肉", en: "meat", emoji: "🥩" },
+          { no: 9, zh: "鱼，鱼肉", en: "fish", emoji: "🐟" },
+          { no: 10, zh: "食物", en: "food", emoji: "🍱" },
+          { no: 11, zh: "一些", en: "some", emoji: "✨" },
+          { no: 12, zh: "水果", en: "fruit", emoji: "🍓" },
+          { no: 13, zh: "蔬菜", en: "vegetable", hint: "长词拆分 veg·e·ta·ble", emoji: "🥦" },
+          { no: 14, zh: "切", en: "cut", emoji: "🔪" },
+          { no: 15, zh: "不，不是", en: "no", emoji: "❌" },
+          { no: 16, zh: "是的", en: "yes", emoji: "⭕" },
+          { no: 17, zh: "鸡肉", en: "chicken", emoji: "🍗" }
+        ]
+      },
+      {
+        id: "u6",
+        tag: "Unit 6",
+        title: "可爱小动物 · Animals",
+        icon: "🐿️",
+        color: "#FFF7DF",
+        border: "#FFE194",
+        shadow: "#FFE7AB",
+        accent: "#C88200",
+        words: [
+          { no: 1, zh: "松鼠", en: "squirrel", emoji: "🐿️" },
+          { no: 2, zh: "兔子", en: "rabbit", emoji: "🐰" },
+          { no: 3, zh: "猫", en: "cat", emoji: "🐱" },
+          { no: 4, zh: "老鼠(复)", en: "mice", hint: "mouse 的特殊复数", emoji: "🐭" },
+          { no: 5, zh: "狗", en: "dog", emoji: "🐶" },
+          { no: 6, zh: "青蛙", en: "frog", emoji: "🐸" },
+          { no: 7, zh: "它", en: "it", emoji: "🐾" },
+          { no: 8, zh: "美好的", en: "nice", emoji: "🌈" },
+          { no: 9, zh: "有(have 三单)", en: "has", hint: "It has a long tail.", emoji: "✨" },
+          { no: 10, zh: "可爱的", en: "cute", emoji: "🥰" },
+          { no: 11, zh: "那；那个", en: "that", emoji: "👉" },
+          { no: 12, zh: "他/她/它们", en: "they", emoji: "🐾" },
+          { no: 13, zh: "尾巴", en: "tail", emoji: "🐈" },
+          { no: 14, zh: "动物", en: "animal", emoji: "🦁" },
+          { no: 15, zh: "坏的", en: "bad", emoji: "😈" },
+          { no: 16, zh: "虫子", en: "bug", emoji: "🐞" }
+        ]
+      },
+      {
+        id: "u7",
+        tag: "Unit 7",
+        title: "奇妙的天气 · Weather",
+        icon: "⛅",
+        color: "#E8F8FF",
+        border: "#B3E6FF",
+        shadow: "#C6EDFF",
+        accent: "#0D87C9",
+        words: [
+          { no: 1, zh: "晴朗的", en: "sunny", hint: "sun 双写 n + y", emoji: "☀️" },
+          { no: 2, zh: "太阳", en: "sun", emoji: "🌞" },
+          { no: 3, zh: "刮风的", en: "windy", hint: "wind + y", emoji: "🍃" },
+          { no: 4, zh: "风", en: "wind", emoji: "💨" },
+          { no: 5, zh: "下雨的", en: "rainy", hint: "rain + y", emoji: "🌧️" },
+          { no: 6, zh: "雨", en: "rain", emoji: "💧" },
+          { no: 7, zh: "多云的", en: "cloudy", hint: "cloud + y", emoji: "⛅" },
+          { no: 8, zh: "云", en: "cloud", emoji: "☁️" },
+          { no: 9, zh: "天气", en: "weather", emoji: "🌈" },
+          { no: 10, zh: "今天", en: "today", emoji: "📅" },
+          { no: 11, zh: "帽子", en: "hat", emoji: "👒" },
+          { no: 12, zh: "植物", en: "plant", emoji: "🌱" },
+          { no: 13, zh: "热的", en: "hot", emoji: "🥵" },
+          { no: 14, zh: "非常", en: "very", emoji: "💯" },
+          { no: 15, zh: "获得大丰收", en: "have a big harvest", hint: "课本短语 · 4个词", emoji: "🌾" }
+        ]
+      },
+      {
+        id: "u8",
+        tag: "Unit 8",
+        title: "生日派对与国家 · Birthday",
+        icon: "🎂",
+        color: "#FCEEFF",
+        border: "#F0C4FA",
+        shadow: "#F4D3FC",
+        accent: "#B83CD6",
+        words: [
+          { no: 1, zh: "蛋糕", en: "cake", emoji: "🎂" },
+          { no: 2, zh: "蜡烛", en: "candle", emoji: "🕯️" },
+          { no: 3, zh: "礼物", en: "gift", emoji: "🎁" },
+          { no: 4, zh: "面条", en: "noodles", hint: "常用复数加 s", emoji: "🍜" },
+          { no: 5, zh: "玩具飞机", en: "toy plane", hint: "短语 · 2个词", emoji: "🛩️" },
+          { no: 6, zh: "洋娃娃", en: "doll", emoji: "🪆" },
+          { no: 7, zh: "卡片", en: "card", emoji: "💌" },
+          { no: 8, zh: "来", en: "come", emoji: "🏃" },
+          { no: 9, zh: "爱", en: "love", emoji: "💖" },
+          { no: 10, zh: "遇见", en: "meet", emoji: "🤝" },
+          { no: 11, zh: "盒子", en: "box", emoji: "📦" },
+          { no: 12, zh: "书", en: "book", emoji: "📖" },
+          { no: 13, zh: "球", en: "ball", emoji: "⚽" },
+          { no: 14, zh: "分享", en: "share", emoji: "🍰" },
+          { no: 15, zh: "出去", en: "go out", hint: "短语 · 2个词", emoji: "🚪" },
+          { no: 16, zh: "生日快乐！", en: "Happy birthday!", hint: "句子 · 2个词", emoji: "🎉" },
+          { no: 17, zh: "多么可爱的一幅画啊！", en: "What a lovely picture!", hint: "感叹句 · 4个词", emoji: "🖼️" },
+          { no: 18, zh: "下午好。", en: "Good afternoon.", hint: "问候语 · 2个词", emoji: "🌇" },
+          { no: "附1", zh: "中国", en: "China", hint: "专有名词首字母大写", emoji: "🇨🇳" },
+          { no: "附2", zh: "泰国", en: "Thailand", hint: "专有名词首字母大写", emoji: "🇹🇭" },
+          { no: "附3", zh: "英国", en: "UK", hint: "两个字母都大写", emoji: "🇬🇧" },
+          { no: "附4", zh: "元旦", en: "New Year's Day", hint: "节日首字母大写 · 撇号已填好", emoji: "🎆" }
+        ]
+      }
+    ];
+
+    // Periodic Table Element Rewards for 星星!
+    const ELEMENTS = [
+      { z: 1, sym: "H", name: "氢 · 起步星", need: 0 },
+      { z: 2, sym: "He", name: "氦 · 飞艇星", need: 12 },
+      { z: 6, sym: "C", name: "碳 · 钻石星", need: 24 },
+      { z: 7, sym: "N", name: "氮 · 极光星", need: 36 },
+      { z: 8, sym: "O", name: "氧 · 活力星", need: 50 },
+      { z: 10, sym: "Ne", name: "氖 · 霓虹星", need: 65 },
+      { z: 12, sym: "Mg", name: "镁 · 闪光星", need: 80 },
+      { z: 26, sym: "Fe", name: "铁 · 铠甲星", need: 98 },
+      { z: 29, sym: "Cu", name: "铜 · 电弧星", need: 115 },
+      { z: 47, sym: "Ag", name: "银 · 月光星", need: 130 },
+      { z: 79, sym: "Au", name: "金 · 王冠星", need: 145 },
+      { z: 92, sym: "U", name: "铀 · 核能王", need: 165 }
+    ];
+
+    // Assign stable IDs to all words
+    const ALL_WORDS_MAP = {};
+    UNITS.forEach(u => {
+      u.words.forEach((w, idx) => {
+        w.uid = `${u.id}_${idx + 1}`;
+        w.unitTag = u.tag;
+        ALL_WORDS_MAP[w.uid] = w;
+      });
+    });
+
+    // =========================================================================
+    // Persistent State (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = "starwords_g3a_v1";
+    let saveState = loadState();
+
+    const REVIEW_COOLDOWN_MS = 4 * 3600 * 1000; // 同一熟词每 4 小时可再次充能防刷
+    const REQUIRED_CLEAN_SPELLS = 3; // 新词需完全键盘盲拼对 3 遍才正式掌握给 +1 ⭐
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            mastered: parsed.mastered || {},
+            masteryStage: parsed.masteryStage && typeof parsed.masteryStage === "object" ? parsed.masteryStage : {},
+            reviewAt: parsed.reviewAt || {},
+            reviewBucket: parsed.reviewBucket || {},
+            reviewRewards: Number.isSafeInteger(parsed.reviewRewards) ? parsed.reviewRewards : 0,
+            reviewCount: Number.isSafeInteger(parsed.reviewCount) && parsed.reviewCount >= 0 ? parsed.reviewCount : 0,
+            reviewCooldowns: parsed.reviewCooldowns && typeof parsed.reviewCooldowns === "object" ? parsed.reviewCooldowns : {},
+            mistakes: parsed.mistakes || {},
+            stars: parsed.stars || 0,
+            accent: parsed.accent || 1, // 1 = UK (British), 2 = US
+            inputMode: parsed.inputMode || "keyboard" // Default to blind keyboard spelling!
+          };
+        }
+      } catch (e) {}
+      return {
+        mastered: {},
+        masteryStage: {},
+        mistakes: {},
+        reviewAt: {},
+        reviewBucket: {},
+        reviewRewards: 0,
+        reviewCount: 0,
+        reviewCooldowns: {},
+        stars: 0,
+        accent: 1,
+        inputMode: "keyboard"
+      };
+    }
+
+    function getWordStage(uid) {
+      if (saveState.mastered[uid]) return REQUIRED_CLEAN_SPELLS;
+      const v = Number((saveState.masteryStage || {})[uid]) || 0;
+      return Math.min(REQUIRED_CLEAN_SPELLS - 1, Math.max(0, v));
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveState));
+      } catch (e) { if (!persist.warned) {persist.warned=true;window.alert("浏览器没能保存英语进度。请检查设备存储，先不要关闭页面。");} }
+      refreshTopBar();
+    }
+
+    function reviewCredit(id, isFirst, independent) {
+      const nowMs = Date.now();
+      if (!saveState.reviewCooldowns || typeof saveState.reviewCooldowns !== "object") {
+        saveState.reviewCooldowns = {};
+      }
+      if (isFirst) {
+        saveState.reviewCooldowns[id] = nowMs;
+        return { counted: false, gainedPower: false, progress: (saveState.reviewCount || 0) % 3 };
+      }
+      if (!independent) {
+        return { counted: false, gainedPower: false, progress: (saveState.reviewCount || 0) % 3 };
+      }
+      const lastMs = Number(saveState.reviewCooldowns[id]) || 0;
+      if (nowMs - lastMs < REVIEW_COOLDOWN_MS) {
+        return {
+          counted: false,
+          onCooldown: true,
+          remainMin: Math.max(1, Math.ceil((REVIEW_COOLDOWN_MS - (nowMs - lastMs)) / 60000)),
+          progress: (saveState.reviewCount || 0) % 3
+        };
+      }
+      saveState.reviewCooldowns[id] = nowMs;
+      saveState.reviewCount = (saveState.reviewCount || 0) + 1;
+      const mod = saveState.reviewCount % 3;
+      return {
+        counted: true,
+        gainedPower: mod === 0,
+        progress: mod === 0 ? 3 : mod
+      };
+    }
+
+    function getReadyReviewWords() {
+      const nowMs = Date.now();
+      const cooldowns = saveState.reviewCooldowns || {};
+      return Object.keys(saveState.mastered)
+        .filter(k => saveState.mastered[k] && ALL_WORDS_MAP[k] && (nowMs - (Number(cooldowns[k]) || 0) >= REVIEW_COOLDOWN_MS))
+        .map(k => ALL_WORDS_MAP[k]);
+    }
+
+    // =========================================================================
+    // Audio Engine: Real Human Dictionary Voice + WebSpeech Fallback + Cute SFX
+    // =========================================================================
+    let audioCtx = null;
+    const voicePlayer = new Audio();
+    voicePlayer.preload = "auto";
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function speakWord(text, slow = false) {
+      unlockAudio();
+      const clean = text.trim();
+      if (!clean) return;
+
+      if (slow && "speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = saveState.accent === 1 ? "en-GB" : "en-US";
+          u.rate = 0.62;
+          window.speechSynthesis.speak(u);
+          return;
+        } catch (e) {}
+      }
+
+      // Primary: Youdao human pronunciation stream
+      const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=${saveState.accent}`;
+      let fallbackTriggered = false;
+
+      const doFallback = () => {
+        if (fallbackTriggered) return;
+        fallbackTriggered = true;
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(clean);
+            u.lang = saveState.accent === 1 ? "en-GB" : "en-US";
+            u.rate = 0.86;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+      };
+
+      const timer = setTimeout(doFallback, 1800);
+      voicePlayer.pause();
+      voicePlayer.src = url;
+      voicePlayer.playbackRate = 1.0;
+      voicePlayer.onloadeddata = () => clearTimeout(timer);
+      voicePlayer.onerror = () => {
+        clearTimeout(timer);
+        doFallback();
+      };
+      const p = voicePlayer.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          clearTimeout(timer);
+          doFallback();
+        });
+      }
+    }
+
+    function playSfx(type, combo = 1) {
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      if (type === "tap") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.055);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      } else if (type === "back") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.07);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === "win") {
+        const boost = Math.min(combo - 1, 6) * 28;
+        const notes = [523.25 + boost, 659.25 + boost, 783.99 + boost, 1046.5 + boost];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.065);
+          gain.gain.setValueAtTime(0.16, now + i * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.22);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + i * 0.065);
+          osc.stop(now + i * 0.065 + 0.23);
+        });
+      } else if (type === "oops") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(165, now + 0.18);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } else if (type === "fanfare") {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+        const times = [0, 0.09, 0.18, 0.28, 0.42, 0.54];
+        notes.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + times[idx]);
+          gain.gain.setValueAtTime(0.18, now + times[idx]);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + times[idx] + 0.28);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + times[idx]);
+          osc.stop(now + times[idx] + 0.3);
+        });
+      }
+    }
+
+    function toggleAccent() {
+      saveState.accent = saveState.accent === 1 ? 2 : 1;
+      persist();
+      speakWord("Hello");
+    }
+
+    function toggleElemDrawer() {
+      const el = document.getElementById("elemDrawer");
+      el.classList.toggle("open");
+      renderElemGrid();
+    }
+
+    function openUnifiedElements() {
+      if (window.StarElementsHub) {
+        window.location.href = "/elements/";
+      } else {
+        toggleElemDrawer();
+      }
+    }
+
+    function refreshTopBar() {
+      const backLink = document.getElementById("backPortalLink");
+      if (backLink && window.StarElementsHub) {
+        backLink.href = "/";
+        backLink.textContent = "← 主页";
+      }
+      document.getElementById("accentBtn").textContent = saveState.accent === 1 ? "🔊 英音" : "🔊 美音";
+      const powerEl = document.getElementById("powerCountEl");
+      if (window.StarElementsHub) {
+        const sum = window.StarElementsHub.getSummary();
+        const starEl = document.getElementById("starCountEl");
+        starEl.textContent = `⭐ ${sum.availableStars}`;
+        starEl.title = `可用星星 ${sum.availableStars} 颗（累计获得 ${sum.totalStars} · 已兑/升级元素 ${sum.spentStars}）`;
+        if (powerEl) {
+          powerEl.textContent = `⚡ ${sum.availablePower}`;
+          powerEl.title = sum.grid.isPowered
+            ? `可用发电能量 ${sum.availablePower} · 小镇供电剩余 ${window.StarElementsHub.formatRemainTime(sum.grid.remainMs)}`
+            : `可用发电能量 ${sum.availablePower} · 点击去星光小镇发电`;
+        }
+        document.getElementById("elemBadgeBtn").textContent = `⚛️ ${sum.litCount}/118`;
+      } else {
+        document.getElementById("starCountEl").textContent = `⭐ ${saveState.stars}`;
+        if (powerEl) powerEl.style.display = "none";
+        const unlockedCount = ELEMENTS.filter(e => saveState.stars >= e.need).length;
+        const latest = ELEMENTS.filter(e => saveState.stars >= e.need).slice(-1)[0];
+        document.getElementById("elemBadgeBtn").textContent = `⚛️ ${latest.sym} (${unlockedCount}/${ELEMENTS.length})`;
+        renderElemGrid();
+      }
+    }
+
+    function renderElemGrid() {
+      const grid = document.getElementById("elemGrid");
+      if (!grid) return;
+      grid.innerHTML = ELEMENTS.map(e => {
+        const ok = saveState.stars >= e.need;
+        return `
+          <div class="elem-tile ${ok ? "unlocked" : ""}">
+            <div class="elem-num">#${e.z} · ${ok ? "已点亮" : e.need + "⭐"}</div>
+            <div class="elem-sym">${e.sym}</div>
+            <div class="elem-name">${e.name}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // View Router & Session State
+    // =========================================================================
+    let session = null;
+
+    function catMascotSvg(mood = "happy") {
+      const eyes = mood === "win"
+        ? `<text x="26" y="47" font-size="13">⭐</text><text x="46" y="47" font-size="13">⭐</text>`
+        : mood === "oops"
+        ? `<path d="M27 41 L34 45 M34 41 L27 45" stroke="#2B3445" stroke-width="2.6" stroke-linecap="round"/>
+           <path d="M48 41 L55 45 M55 41 L48 45" stroke="#2B3445" stroke-width="2.6" stroke-linecap="round"/>`
+        : `<circle cx="31" cy="43" r="3.6" fill="#2B3445"/><circle cx="51" cy="43" r="3.6" fill="#2B3445"/>
+           <circle cx="32.2" cy="41.8" r="1.2" fill="#FFF"/><circle cx="52.2" cy="41.8" r="1.2" fill="#FFF"/>`;
+
+      const mouth = mood === "oops"
+        ? `<path d="M38 52 Q41 49 44 52" fill="none" stroke="#FF6B7A" stroke-width="2.4" stroke-linecap="round"/>`
+        : `<path d="M36 50 Q38.5 53.5 41 50 Q43.5 53.5 46 50" fill="none" stroke="#2B3445" stroke-width="2.3" stroke-linecap="round"/>`;
+
+      return `
+        <svg width="64" height="64" viewBox="0 0 82 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 32 L14 12 L32 22 Z" fill="#FFFFFF" stroke="#2B3445" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M64 32 L68 12 L50 22 Z" fill="#FFFFFF" stroke="#2B3445" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M19 27 L17 16 L28 22 Z" fill="#FFB3C1"/>
+          <path d="M63 27 L65 16 L54 22 Z" fill="#FFB3C1"/>
+          <rect x="15" y="21" width="52" height="44" rx="22" fill="#FFFFFF" stroke="#2B3445" stroke-width="3"/>
+          <!-- Scientist Goggles Strap on Forehead -->
+          <rect x="19" y="23" width="44" height="10" rx="5" fill="#7CC4FF" stroke="#2B3445" stroke-width="2.2"/>
+          <circle cx="31" cy="28" r="4" fill="#E6F6FF" stroke="#2B3445" stroke-width="1.8"/>
+          <circle cx="51" cy="28" r="4" fill="#E6F6FF" stroke="#2B3445" stroke-width="1.8"/>
+          <ellipse cx="23" cy="48" rx="4.2" ry="2.5" fill="#FFC2CE"/>
+          <ellipse cx="59" cy="48" rx="4.2" ry="2.5" fill="#FFC2CE"/>
+          ${eyes}
+          <polygon points="41,46 38.5,49 43.5,49" fill="#FF7B8B"/>
+          ${mouth}
+        </svg>
+      `;
+    }
+
+    function goHome() {
+      session = null;
+      const mistakeIds = Object.keys(saveState.mistakes).filter(k => saveState.mistakes[k] > 0 && ALL_WORDS_MAP[k]);
+      const totalWords = Object.keys(ALL_WORDS_MAP).length;
+      const totalMastered = Object.keys(saveState.mastered).filter(k => saveState.mastered[k] && ALL_WORDS_MAP[k]).length;
+
+      const unitCardsHtml = UNITS.map(u => {
+        const doneCount = u.words.filter(w => saveState.mastered[w.uid]).length;
+        const pct = Math.round((doneCount / u.words.length) * 100);
+        return `
+          <div class="unit-card" style="--u-bg:${u.color};--u-border:${u.border};--u-shadow:${u.shadow};--u-accent:${u.accent}">
+            <div>
+              <div class="unit-head">
+                <div class="unit-icon">${u.icon}</div>
+                <div>
+                  <div class="unit-tag">${u.tag}</div>
+                  <div class="unit-name">${u.title}</div>
+                  <div class="unit-count">共 ${u.words.length} 词 · 已拿下 ${doneCount}/${u.words.length}</div>
+                </div>
+              </div>
+              <div class="prog-wrap" style="margin-top:12px;">
+                <div class="prog-bar" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="unit-btns">
+              <button class="btn-3d btn-sky" onclick="startUnitLearn('${u.id}', 0)">🌟 学+拼闯关</button>
+              <button class="btn-3d btn-sunny" onclick="startUnitExam('${u.id}')">📝 小考默写</button>
+              <button class="btn-3d btn-ghost btn-wall" onclick="openWordWall('${u.id}')" title="点读词表">📖</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const readyReviews = getReadyReviewWords();
+      const revProg = (saveState.reviewCount || 0) % 3;
+      const sum = window.StarElementsHub ? window.StarElementsHub.getSummary() : null;
+      const gridHint = sum
+        ? (sum.grid.isPowered
+            ? `🔋 星光小镇供电中（余 <b>${window.StarElementsHub.formatRemainTime(sum.grid.remainMs)}</b> · ${sum.grid.activeMw} MW）`
+            : `🌑 星光小镇当前待供电（快拿 ⚡ 去核电站投料点亮全城！）`)
+        : "";
+
+      document.getElementById("mainView").innerHTML = `
+        <div class="hero-card">
+          <div class="hero-left">
+            <div class="cat-avatar">${catMascotSvg("happy")}</div>
+            <div class="hero-speech">
+              <h2>嗨！今天想学新词拿 ⭐，还是复习充能拿 ⚡？🐾</h2>
+              <p>
+                全书 <b>${totalWords}</b> 个词句已彻底掌握 <b>${totalMastered}</b> 个！${gridHint ? ` · ${gridHint}` : ""}<br/>
+                ⭐ <b>新词完全键盘盲拼对 3 遍 = 彻底毕业 +1 ⭐</b>（实在不会可随时点提示，但用过提示本遍不算 ⭐/⚡）<br/>
+                ⚡ <b>已掌握熟词盲拼复习 3 词 = +1 ⚡ 电量</b>（当前进度 <b>${revProg}/3</b> · 每 1⚡ 给小镇供电 4 小时！）
+              </p>
+            </div>
+          </div>
+          <div class="hero-actions" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;">
+            <button class="btn-3d btn-mint" onclick="startPowerReview()">
+              ⚡ 复习熟词充能 (${readyReviews.length}词可充)
+            </button>
+            <button class="btn-3d ${mistakeIds.length ? "btn-coral" : "btn-ghost"}" onclick="startMistakeDrill()">
+              📕 错词消灭本 (${mistakeIds.length})
+            </button>
+          </div>
+        </div>
+
+        <div class="unit-grid">
+          ${unitCardsHtml}
+        </div>
+      `;
+      refreshTopBar();
+    }
+
+    // =========================================================================
+    // Mode 1: Bite-sized Group Learn (5 cards) -> Fill-in-the-Letters Quiz
+    // =========================================================================
+    const GROUP_SIZE = 5;
+
+    function startUnitLearn(unitId, groupIdx = 0) {
+      unlockAudio();
+      const unit = UNITS.find(u => u.id === unitId);
+      if (!unit) return;
+      const groups = [];
+      for (let i = 0; i < unit.words.length; i += GROUP_SIZE) {
+        groups.push(unit.words.slice(i, i + GROUP_SIZE));
+      }
+      const gIdx = Math.min(Math.max(0, groupIdx), groups.length - 1);
+      session = {
+        mode: "group_learn",
+        unit,
+        groups,
+        groupIdx: gIdx,
+        phase: "learn", // "learn" | "quiz" | "done"
+        learnIdx: 0,
+        viewed: { 0: true },
+        masked: false,
+        queue: [],
+        qIdx: 0,
+        combo: 0,
+        firstTryClean: 0
+      };
+      renderLearnPhase();
+      speakWord(groups[gIdx][0].en);
+    }
+
+    function colorizeEnglish(en) {
+      const vowels = new Set(["a", "e", "i", "o", "u", "A", "E", "I", "O", "U"]);
+      return Array.from(en).map(ch => {
+        if (/[A-Za-z]/.test(ch)) {
+          return `<span class="${vowels.has(ch) ? "vowel-ch" : "cons-ch"}">${ch}</span>`;
+        }
+        return `<span class="punct-ch">${ch}</span>`;
+      }).join("");
+    }
+
+    function countLettersPattern(en) {
+      const parts = en.trim().split(/\s+/);
+      const counts = parts.map(p => (p.match(/[A-Za-z]/g) || []).length).filter(n => n > 0);
+      if (counts.length <= 1) return `共 ${counts[0] || 0} 个字母`;
+      return `${counts.length} 个词（字母数：${counts.join(" + ")}）`;
+    }
+
+    function renderGroupChips() {
+      if (!session || !session.groups) return "";
+      return `
+        <div class="group-bar">
+          ${session.groups.map((g, idx) => {
+            const allDone = g.every(w => saveState.mastered[w.uid]);
+            const firstNo = g[0].no;
+            const lastNo = g[g.length - 1].no;
+            return `
+              <button class="group-chip ${idx === session.groupIdx ? "active" : ""} ${allDone ? "done" : ""}"
+                      onclick="startUnitLearn('${session.unit.id}', ${idx})">
+                ${allDone ? "✅ " : ""}第 ${idx + 1} 组 (${firstNo}~${lastNo})
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderLearnPhase() {
+      const g = session.groups[session.groupIdx];
+      const w = g[session.learnIdx];
+      session.viewed[session.learnIdx] = true;
+
+      const dotsHtml = g.map((_, i) => `
+        <div class="learn-dot ${i === session.learnIdx ? "active" : session.viewed[i] ? "viewed" : ""}"
+             onclick="jumpLearnCard(${i})"></div>
+      `).join("");
+
+      document.getElementById("mainView").innerHTML = `
+        <div class="stage-panel">
+          <div class="stage-header">
+            <button class="btn-3d btn-ghost" style="padding:8px 14px;font-size:13.5px;" onclick="goHome()">← 返回单元</button>
+            <div style="font-weight:900;font-size:16px;color:#28364E;">
+              ${session.unit.icon} ${session.unit.tag} · 先看熟再填字母
+            </div>
+            <button class="btn-3d btn-mint" style="padding:8px 14px;font-size:13.5px;" onclick="beginGroupQuiz()">
+              直接去填字母 🚀
+            </button>
+          </div>
+
+          ${renderGroupChips()}
+
+          <div class="flashcard">
+            <div class="card-step-badge">👀 第 1 步：看一看 · 听一听 (${session.learnIdx + 1} / ${g.length})</div>
+            <div class="card-emoji">${w.emoji}</div>
+            <div class="card-zh">${w.no}. ${w.zh}</div>
+            ${w.hint ? `<div class="card-hint-tag">💡 ${w.hint}</div>` : ""}
+            <div class="card-en-word ${session.masked ? "masked" : ""}" id="learnEnWord" onclick="speakWord(${JSON.stringify(w.en).replace(/"/g, '&quot;')})">
+              ${colorizeEnglish(w.en)}
+            </div>
+            <div class="card-letter-count">🔤 ${countLettersPattern(w.en)}（粉字是元音 a/e/i/o/u 哦！）</div>
+
+            <div class="audio-row">
+              <button class="btn-3d btn-sky" onclick="speakWord(${JSON.stringify(w.en).replace(/"/g, '&quot;')}, false)">🔊 听发音</button>
+              <button class="btn-3d btn-ghost" onclick="speakWord(${JSON.stringify(w.en).replace(/"/g, '&quot;')}, true)">🐢 慢速跟读</button>
+              <button class="btn-3d btn-ghost" onclick="toggleMaskLearn()">
+                ${session.masked ? "👀 显示英文" : "🙈 遮住自测"}
+              </button>
+            </div>
+          </div>
+
+          <div class="learn-dots">${dotsHtml}</div>
+
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <button class="btn-3d btn-ghost" style="flex:1"
+                    onclick="prevLearnCard()" ${session.learnIdx === 0 ? "disabled style='flex:1;opacity:0.4;pointer-events:none;'" : ""}>
+              ⬅️ 上一个
+            </button>
+            ${
+              session.learnIdx < g.length - 1
+                ? `<button class="btn-3d btn-sky" style="flex:1.4" onclick="nextLearnCard()">下一个单词 ➡️</button>`
+                : `<button class="btn-3d btn-mint" style="flex:1.5;font-size:16px;" onclick="beginGroupQuiz()">记熟啦！开始按字母填格 🎯</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function jumpLearnCard(i) {
+      session.learnIdx = i;
+      session.masked = false;
+      renderLearnPhase();
+      speakWord(session.groups[session.groupIdx][i].en);
+    }
+    function prevLearnCard() {
+      if (session.learnIdx > 0) jumpLearnCard(session.learnIdx - 1);
+    }
+    function nextLearnCard() {
+      const g = session.groups[session.groupIdx];
+      if (session.learnIdx < g.length - 1) jumpLearnCard(session.learnIdx + 1);
+    }
+    function toggleMaskLearn() {
+      session.masked = !session.masked;
+      const el = document.getElementById("learnEnWord");
+      if (el) el.classList.toggle("masked", session.masked);
+      renderLearnPhase();
+    }
+
+    function beginGroupQuiz() {
+      const g = session.groups[session.groupIdx];
+      session.phase = "quiz";
+      session.queue = g.map(w => ({ word: w, isRetry: false }));
+      session.qIdx = 0;
+      session.combo = 0;
+      session.firstTryClean = 0;
+      session.hintBulbs = 3;
+      session.cleanStreak = 0;
+      session.earnedStars = 0;
+      session.earnedPower = 0;
+      setupQuizQuestion();
+    }
+
+    // =========================================================================
+    // Mode 2 & 3: Full Unit Exam & Mistake Notebook Drill
+    // =========================================================================
+    function startUnitExam(unitId, shuffleOrder = false) {
+      unlockAudio();
+      const unit = UNITS.find(u => u.id === unitId);
+      if (!unit) return;
+      const list = [...unit.words];
+      if (shuffleOrder) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      saveState.inputMode = "keyboard"; // Exam defaults to real blind keyboard spelling!
+      persist();
+      session = {
+        mode: "unit_exam",
+        unit,
+        shuffleOrder,
+        phase: "quiz",
+        queue: list.map(w => ({ word: w, isRetry: false })),
+        qIdx: 0,
+        combo: 0,
+        firstTryClean: 0,
+        hintBulbs: 3,
+        cleanStreak: 0,
+        earnedStars: 0,
+        earnedPower: 0
+      };
+      setupQuizQuestion();
+    }
+
+    function startPowerReview() {
+      unlockAudio();
+      const totalMastered = Object.keys(saveState.mastered).filter(k => saveState.mastered[k] && ALL_WORDS_MAP[k]).length;
+      if (!totalMastered) {
+        alert("先去下面的单元里独立拼会几个新单词拿 ⭐，学会的熟词就能来这里复习充能赚 ⚡ 给小镇发电啦！🐾");
+        return;
+      }
+      const ready = getReadyReviewWords();
+      if (!ready.length) {
+        alert("太勤快啦！刚复习完的熟词正在蓄电冷却中（同一个词隔 4 小时可再次充能）。先去闯新单元拿 ⭐ 点亮或升级元素吧！✨");
+        return;
+      }
+      const cooldowns = saveState.reviewCooldowns || {};
+      // 优先挑选最久没复习的熟词，并轻微打乱，每轮 6 词刚好可拿 +2 ⚡（供电 8 小时）
+      const sorted = [...ready].sort((a, b) => (Number(cooldowns[a.uid]) || 0) - (Number(cooldowns[b.uid]) || 0));
+      const pool = sorted.slice(0, 18);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const pick = pool.slice(0, Math.min(6, pool.length));
+      saveState.inputMode = "keyboard";
+      persist();
+      session = {
+        mode: "review_power",
+        unit: { id: "power", tag: "⚡ 充能特训", title: "熟词复习发电站", icon: "⚡" },
+        phase: "quiz",
+        queue: pick.map(w => ({ word: w, isRetry: false })),
+        qIdx: 0,
+        combo: 0,
+        firstTryClean: 0,
+        hintBulbs: 3,
+        cleanStreak: 0,
+        earnedStars: 0,
+        earnedPower: 0
+      };
+      setupQuizQuestion();
+    }
+
+    function startMistakeDrill() {
+      unlockAudio();
+      const ids = Object.keys(saveState.mistakes).filter(k => saveState.mistakes[k] > 0 && ALL_WORDS_MAP[k]);
+      if (!ids.length) {
+        alert("太厉害啦！错词消灭本现在是空的，一个错词都没有！🎉");
+        return;
+      }
+      const list = ids.map(id => ALL_WORDS_MAP[id]);
+      session = {
+        mode: "mistake_drill",
+        unit: { id: "mistakes", tag: "错词本", title: "错词集中消灭战", icon: "📕" },
+        phase: "quiz",
+        queue: list.map(w => ({ word: w, isRetry: false })),
+        qIdx: 0,
+        combo: 0,
+        firstTryClean: 0,
+        hintBulbs: 3,
+        cleanStreak: 0,
+        earnedStars: 0,
+        earnedPower: 0
+      };
+      setupQuizQuestion();
+    }
+
+    // =========================================================================
+    // Core Letter-by-Letter Spelling Engine
+    // =========================================================================
+    let curQ = null;
+
+    function parseWordSlots(en) {
+      const rawWords = en.trim().split(/\s+/);
+      const wordGroups = [];
+      const flatSlots = [];
+      let slotIndex = 0;
+
+      rawWords.forEach((rw, wIdx) => {
+        const tokens = [];
+        for (const ch of rw) {
+          if (/[A-Za-z]/.test(ch)) {
+            const isUpper = ch === ch.toUpperCase() && ch !== ch.toLowerCase();
+            const slot = {
+              idx: slotIndex++,
+              wordIdx: wIdx,
+              expected: ch,
+              lower: ch.toLowerCase(),
+              isUpper,
+              val: "",
+              tileId: null,
+              state: "idle" // "idle" | "correct" | "wrong"
+            };
+            tokens.push({ type: "letter", slot });
+            flatSlots.push(slot);
+          } else {
+            tokens.push({ type: "punct", char: ch });
+          }
+        }
+        wordGroups.push({ wordIdx: wIdx, tokens });
+      });
+
+      return { wordGroups, flatSlots, totalLetters: flatSlots.length };
+    }
+
+    function buildWordTiles(wordIdx) {
+      const wordSlots = curQ.flatSlots.filter(s => s.wordIdx === wordIdx);
+      const letters = wordSlots.map((s, idx) => ({
+        id: `w${wordIdx}_${idx}`,
+        char: s.isUpper ? s.expected.toUpperCase() : s.lower,
+        lower: s.lower,
+        used: s.val !== ""
+      }));
+
+      // Add 2 gentle decoy letters so child actively discriminates letters
+      const alphabet = "aeioubcdfghlmnprstwy";
+      const existing = new Set(letters.map(l => l.lower));
+      let added = 0;
+      for (let tries = 0; tries < 25 && added < 2; tries++) {
+        const c = alphabet[Math.floor(Math.random() * alphabet.length)];
+        if (!existing.has(c)) {
+          existing.add(c);
+          letters.push({ id: `decoy_${wordIdx}_${added}`, char: c, lower: c, used: false });
+          added++;
+        }
+      }
+
+      // Fisher-Yates shuffle
+      for (let i = letters.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [letters[i], letters[j]] = [letters[j], letters[i]];
+      }
+      return letters;
+    }
+
+    function setupQuizQuestion() {
+      if (session.qIdx >= session.queue.length) {
+        renderSessionComplete();
+        return;
+      }
+      const item = session.queue[session.qIdx];
+      const parsed = parseWordSlots(item.word.en);
+      curQ = {
+        item,
+        word: item.word,
+        wordGroups: parsed.wordGroups,
+        flatSlots: parsed.flatSlots,
+        cursor: 0,
+        activeWordIdx: 0,
+        tilesByWord: {},
+        hadErrorThisTurn: false,
+        usedHintThisTurn: false,
+        retryQueuedThisTurn: false,
+        locked: false,
+        feedbackHtml: `<span style="color:#7A8BA6;">👆 请独立键盘盲拼把字母填进格子里（新词无错无提示拼对 3 遍拿 ⭐；实在不会可随时点提示，提示过本遍不算 ⭐/⚡）</span>`
+      };
+      curQ.wordGroups.forEach(wg => {
+        curQ.tilesByWord[wg.wordIdx] = buildWordTiles(wg.wordIdx);
+      });
+      renderQuizArena();
+
+      // Auto-speak in group_learn or mistake_drill; in strict exam let them try or tap speaker!
+      if (session.mode !== "unit_exam") {
+        speakWord(curQ.word.en);
+      }
+    }
+
+    function setInputMode(m) {
+      if(!curQ || curQ.locked || m===saveState.inputMode)return;
+      saveState.inputMode = m;
+      persist();
+      // Reset any half-typed tile mappings cleanly
+      curQ.flatSlots.forEach(s => {
+          s.val = "";
+          s.tileId = null;
+          s.state = "idle";
+      });
+      curQ.wordGroups.forEach(wg => {
+        curQ.tilesByWord[wg.wordIdx] = buildWordTiles(wg.wordIdx);
+      });
+      const firstEmpty = curQ.flatSlots.find(s => !s.val);
+      curQ.cursor = firstEmpty ? firstEmpty.idx : 0;
+      curQ.activeWordIdx = curQ.flatSlots[curQ.cursor] ? curQ.flatSlots[curQ.cursor].wordIdx : 0;
+      renderQuizArena();
+    }
+
+    function renderQuizArena() {
+      const totalQ = session.queue.length;
+      const pct = Math.round((session.qIdx / totalQ) * 100);
+      const w = curQ.word;
+      const isCompact = curQ.flatSlots.length >= 13;
+
+      const activeSlot = curQ.flatSlots[curQ.cursor];
+      curQ.activeWordIdx = activeSlot ? activeSlot.wordIdx : curQ.wordGroups.length - 1;
+
+      const slotsHtml = curQ.wordGroups.map(wg => {
+        const isActWord = !curQ.locked && wg.wordIdx === curQ.activeWordIdx && curQ.wordGroups.length > 1;
+        const inner = wg.tokens.map(tok => {
+          if (tok.type === "punct") {
+            return `<span class="punct-slot">${tok.char}</span>`;
+          }
+          const s = tok.slot;
+          const cls = [
+            "letter-slot",
+            isCompact ? "compact" : "",
+            !curQ.locked && s.idx === curQ.cursor ? "current" : "",
+            s.val ? "filled" : "",
+            s.state === "correct" ? "correct" : "",
+            s.state === "wrong" ? "wrong" : ""
+          ].filter(Boolean).join(" ");
+          return `
+            <div class="${cls}" onclick="onSlotTap(${s.idx})">
+              ${s.isUpper ? `<span class="cap-mark">A</span>` : ""}
+              <span>${s.val}</span>
+            </div>
+          `;
+        }).join("");
+        return `<div class="word-group ${isActWord ? "active-word" : ""}">${inner}</div>`;
+      }).join("");
+
+      let inputAreaHtml = "";
+      if (saveState.inputMode === "blocks") {
+        const tiles = curQ.tilesByWord[curQ.activeWordIdx] || [];
+        inputAreaHtml = `
+          <div class="tile-tray">
+            ${tiles.map(t => `
+              <button class="tile-btn ${t.used ? "used" : ""}" onclick="onTileTap('${t.id}')">
+                ${t.char}
+              </button>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        const rows = [
+          ["q","w","e","r","t","y","u","i","o","p"],
+          ["a","s","d","f","g","h","j","k","l"],
+          ["💡提示","z","x","c","v","b","n","m","⌫退格"]
+        ];
+        inputAreaHtml = `
+          <div class="kb-wrap">
+            ${rows.map(r => `
+              <div class="kb-row">
+                ${r.map(k => {
+                  if (k === "💡提示") {
+                    return `<button class="kb-key kb-wide" onclick="giveOneLetterHint()">💡 提示</button>`;
+                  }
+                  if (k === "⌫退格") {
+                    return `<button class="kb-key kb-wide" onclick="handleBackspace()">⌫ 退格</button>`;
+                  }
+                  return `<button class="kb-key" onclick="inputLetter('${k}')">${k}</button>`;
+                }).join("")}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      document.getElementById("mainView").innerHTML = `
+        <div class="stage-panel">
+          <div class="stage-header">
+            <button class="btn-3d btn-ghost" style="padding:7px 13px;font-size:13px;"
+                    onclick="${session.mode === 'group_learn' ? 'renderLearnPhase()' : 'goHome()'}">
+              ${session.mode === "group_learn" ? "← 回看词卡" : "← 退出"}
+            </button>
+            <div class="stage-progress-track">
+              <div class="stage-progress-fill" style="width:${pct}%"></div>
+            </div>
+            <div style="font-weight:900;font-size:14px;color:#41526E;">
+              ${session.qIdx + 1} / ${totalQ}
+            </div>
+          </div>
+
+          <div class="quiz-top-row">
+            <div class="mode-switch">
+              <button class="mode-opt ${saveState.inputMode === "blocks" ? "active" : ""}" onclick="setInputMode('blocks')">
+                🧩 积木热身
+              </button>
+              <button class="mode-opt ${saveState.inputMode === "keyboard" ? "active" : ""}" onclick="setInputMode('keyboard')">
+                ⌨️ 键盘盲拼(拿⭐/⚡)
+              </button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${session.mode === "unit_exam" ? `
+                <button class="btn-3d btn-ghost" style="padding:5px 11px;font-size:12.5px;"
+                        onclick="startUnitExam('${session.unit.id}', ${!session.shuffleOrder})">
+                  ${session.shuffleOrder ? "🔀 随机抽考中" : "📋 原卷顺序中"}
+                </button>
+              ` : ""}
+              ${session.combo >= 2 ? `<div class="combo-badge">🔥 连对 x${session.combo}</div>` : ""}
+            </div>
+          </div>
+
+          <div class="prompt-box">
+            <div style="font-size:12.5px;font-weight:800;color:#6D7E99;margin-bottom:4px;">
+              ${w.unitTag} · 第 ${w.no} 题 ${curQ.item.isRetry ? "· 🔄 错词返场巩固" : ""}
+              ${!saveState.mastered[w.uid]
+                ? ` · <span style="color:#059669;">新词熟练度 ${"🟢".repeat(getWordStage(w.uid))}${"⚪".repeat(REQUIRED_CLEAN_SPELLS - getWordStage(w.uid))} (${getWordStage(w.uid)}/${REQUIRED_CLEAN_SPELLS})</span>`
+                : ` · <span style="color:#2563EB;">✅ 已掌握熟词（复习赚 ⚡）</span>`}
+            </div>
+            <div class="prompt-emoji">${w.emoji}</div>
+            <div class="prompt-zh">${w.zh}</div>
+            ${w.hint ? `<div class="card-hint-tag" style="margin-bottom:8px;">💡 ${w.hint}</div>` : ""}
+            <div>
+              <button class="btn-3d btn-sky" style="padding:7px 15px;font-size:13.5px;" onclick="speakWord(${JSON.stringify(w.en).replace(/"/g, '&quot;')}, false)">
+                🔊 听发音
+              </button>
+              <button class="btn-3d btn-ghost" style="padding:7px 13px;font-size:13.5px;margin-left:6px;" onclick="speakWord(${JSON.stringify(w.en).replace(/"/g, '&quot;')}, true)">
+                🐢 慢读
+              </button>
+            </div>
+          </div>
+
+          <div class="words-slots-wrap">
+            ${slotsHtml}
+          </div>
+
+          <div class="feedback-bar" id="feedbackBar">
+            ${curQ.feedbackHtml}
+          </div>
+
+          ${inputAreaHtml}
+
+          <div class="quiz-tools-row">
+            <button class="btn-3d btn-sunny" style="padding:9px 15px;font-size:13.5px;" onclick="giveOneLetterHint()">
+              💡 提示 1 格（不限次 · 提示过本遍不算⭐/⚡）
+            </button>
+            <button class="btn-3d btn-ghost" style="padding:9px 15px;font-size:13.5px;" onclick="peekFullAnswer()">
+              👀 看一眼完整答案（本遍不算⭐/⚡ · 稍后独立再考）
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function advanceCursorToNextEmpty(fromIdx = 0) {
+      for (let i = fromIdx; i < curQ.flatSlots.length; i++) {
+        if (!curQ.flatSlots[i].val) {
+          curQ.cursor = i;
+          return true;
+        }
+      }
+      for (let i = 0; i < fromIdx; i++) {
+        if (!curQ.flatSlots[i].val) {
+          curQ.cursor = i;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function onTileTap(tileId) {
+      if (!curQ || curQ.locked) return;
+      const tiles = curQ.tilesByWord[curQ.activeWordIdx] || [];
+      const tile = tiles.find(t => t.id === tileId && !t.used);
+      if (!tile) return;
+
+      const slot = curQ.flatSlots[curQ.cursor];
+      if (!slot) return;
+      tile.used = true;
+      slot.tileId = tile.id;
+      slot.val = slot.isUpper ? tile.lower.toUpperCase() : tile.lower;
+      slot.state = "idle";
+      playSfx("tap");
+
+      const hasMoreEmpty = advanceCursorToNextEmpty(slot.idx + 1);
+      renderQuizArena();
+      if (!hasMoreEmpty) {
+        setTimeout(evaluateAnswer, 140);
+      }
+    }
+
+    function inputLetter(ch) {
+      if (!curQ || curQ.locked) return;
+      const slot = curQ.flatSlots[curQ.cursor];
+      if (!slot) return;
+      const lower = ch.toLowerCase();
+      if (!/^[a-z]$/.test(lower)) return;
+
+      // Clear any wrong highlight if user starts typing again
+      if (slot.tileId) {
+        releaseTile(slot);
+      }
+      slot.val = slot.isUpper ? lower.toUpperCase() : lower;
+      slot.state = "idle";
+      playSfx("tap");
+
+      const hasMoreEmpty = advanceCursorToNextEmpty(slot.idx + 1);
+      renderQuizArena();
+      if (!hasMoreEmpty) {
+        setTimeout(evaluateAnswer, 140);
+      }
+    }
+
+    function releaseTile(slot) {
+      if (!slot.tileId) return;
+      const tiles = curQ.tilesByWord[slot.wordIdx] || [];
+      const t = tiles.find(x => x.id === slot.tileId);
+      if (t) t.used = false;
+      slot.tileId = null;
+    }
+
+    function onSlotTap(idx) {
+      if (!curQ || curQ.locked) return;
+      const slot = curQ.flatSlots[idx];
+      if (!slot) return;
+      if (slot.val) {
+        releaseTile(slot);
+        slot.val = "";
+        slot.state = "idle";
+        curQ.cursor = idx;
+        playSfx("back");
+      } else {
+        curQ.cursor = idx;
+      }
+      renderQuizArena();
+    }
+
+    function handleBackspace() {
+      if (!curQ || curQ.locked) return;
+      let target = curQ.flatSlots[curQ.cursor];
+      if (target && target.val) {
+        releaseTile(target);
+        target.val = "";
+        target.state = "idle";
+        playSfx("back");
+        renderQuizArena();
+        return;
+      }
+      for (let i = curQ.cursor - 1; i >= 0; i--) {
+        if (curQ.flatSlots[i].val) {
+          releaseTile(curQ.flatSlots[i]);
+          curQ.flatSlots[i].val = "";
+          curQ.flatSlots[i].state = "idle";
+          curQ.cursor = i;
+          playSfx("back");
+          renderQuizArena();
+          return;
+        }
+      }
+    }
+
+    function giveOneLetterHint() {
+      if (!curQ || curQ.locked) return;
+      let slot = curQ.flatSlots[curQ.cursor];
+      if (!slot || (slot.val && slot.val.toLowerCase() === slot.lower)) {
+        slot = curQ.flatSlots.find(s => !s.val || s.val.toLowerCase() !== s.lower);
+      }
+      if (!slot) return;
+
+      curQ.usedHintThisTurn = true;
+      if (!curQ.retryQueuedThisTurn) {
+        curQ.retryQueuedThisTurn = true;
+        session.queue.push({ word: curQ.word, isRetry: true });
+      }
+
+      if (slot.tileId) releaseTile(slot);
+      // In blocks mode, consume a matching tile so tray stays accurate
+      const tiles = curQ.tilesByWord[slot.wordIdx] || [];
+      const matchTile = tiles.find(t => !t.used && t.lower === slot.lower);
+      if (matchTile) {
+        matchTile.used = true;
+        slot.tileId = matchTile.id;
+      }
+
+      slot.val = slot.expected;
+      slot.state = "correct";
+      curQ.feedbackHtml = `<span style="color:#B45309;">💡 已帮你亮出 1 格！实在不会可以多点几格先记住——不扣已有星星，但用过提示本遍不给 ⭐/⚡，稍后独立盲拼再闯关哦！</span>`;
+      speakWord(curQ.word.en);
+
+      const hasMoreEmpty = advanceCursorToNextEmpty(slot.idx + 1);
+      renderQuizArena();
+      if (!hasMoreEmpty) {
+        setTimeout(evaluateAnswer, 160);
+      }
+    }
+
+    function peekFullAnswer() {
+      if (!curQ || curQ.locked) return;
+      curQ.usedHintThisTurn = true;
+      markWordMistake(curQ.word);
+      speakWord(curQ.word.en);
+      curQ.feedbackHtml = `
+        <span class="fb-oops">👀 看清楚啦：<b>${curQ.word.en}</b> ！先照着拼一遍记住，本遍不算 ⭐/⚡，稍后不看提示独立盲拼再拿进度哦～</span>
+      `;
+      // Clear wrong/partial letters so child spells it cleanly
+      curQ.flatSlots.forEach(s => {
+        releaseTile(s);
+        s.val = "";
+        s.state = "idle";
+      });
+      curQ.cursor = 0;
+      renderQuizArena();
+    }
+
+    function markWordMistake(word) {
+      if (!curQ.hadErrorThisTurn) {
+        curQ.hadErrorThisTurn = true;
+        session.combo = 0;
+        session.cleanStreak = 0;
+        saveState.mistakes[word.uid] = (saveState.mistakes[word.uid] || 0) + 1;
+        // Re-queue at end of round so kid MUST spell it right to finish!
+        if (!curQ.retryQueuedThisTurn) {
+          curQ.retryQueuedThisTurn = true;
+          session.queue.push({ word, isRetry: true });
+        }
+        persist();
+      }
+    }
+
+    function evaluateAnswer() {
+      if (!curQ || curQ.locked) return;
+      let allRight = true;
+      let firstWrongIdx = -1;
+
+      curQ.flatSlots.forEach(s => {
+        if (s.val.toLowerCase() === s.lower) {
+          s.val = s.expected;
+          s.state = "correct";
+        } else {
+          s.state = "wrong";
+          allRight = false;
+          if (firstWrongIdx === -1) firstWrongIdx = s.idx;
+        }
+      });
+
+      if (allRight) {
+        curQ.locked = true;
+        if (saveState.inputMode === "blocks") {
+          // Blocks mode is warm-up only — must use 26-key blind keyboard to earn ⭐ & element energy!
+          playSfx("tap");
+          speakWord(curQ.word.en);
+          curQ.feedbackHtml = `<span style="color:#0369A1;">🧩 积木热身拼对 <b>${curQ.word.en}</b>！切到上方【⌨️ 键盘盲拼(拿⭐)】独立拼对就能拿星星攒能量啦～</span>`;
+          renderQuizArena();
+        } else if (curQ.usedHintThisTurn) {
+          // Assisted pass: no star deduction, and NO stars / mastery / power until clean independent retry!
+          playSfx("tap");
+          speakWord(curQ.word.en);
+          curQ.feedbackHtml = `<span style="color:#B45309;">💡 用提示拼对 <b>${curQ.word.en}</b>（本遍不给 ⭐/⚡）！已排到本轮后面，待会儿完全独立盲拼再闯关哦～</span>`;
+          renderQuizArena();
+        } else {
+          session.combo += 1;
+          if (!curQ.hadErrorThisTurn && !curQ.item.isRetry) {
+            session.firstTryClean += 1;
+          }
+
+          const uid = curQ.word.uid;
+          const alreadyMastered = !!saveState.mastered[uid];
+
+          if (alreadyMastered) {
+            // Already mastered word -> independent review earns ⚡
+            const revRes = reviewCredit(uid, false, !curQ.hadErrorThisTurn && !curQ.item.isRetry);
+            if (revRes.gainedPower) {
+              session.earnedPower = (session.earnedPower || 0) + 1;
+            }
+            if (!curQ.hadErrorThisTurn && saveState.mistakes[uid]) {
+              delete saveState.mistakes[uid];
+            }
+            persist();
+            playSfx("win", session.combo);
+            speakWord(curQ.word.en);
+            let revNote = "熟词巩固完成";
+            if (revRes.gainedPower) {
+              revNote = "⚡ 满 3 词充能 +1 电量！可给小镇供电 4 小时";
+            } else if (revRes.counted) {
+              revNote = `🔋 发电蓄能 ${revRes.progress}/3（再复习 ${3 - revRes.progress} 词 +1 ⚡）`;
+            } else if (revRes.onCooldown) {
+              revNote = `⏳ 本词刚充过电（${revRes.remainMin}分钟后可再次充能）`;
+            }
+            curQ.feedbackHtml = `<span class="fb-good">✨ 独立复习满分！<b>${curQ.word.en}</b> （${revNote}）</span>`;
+            renderQuizArena();
+          } else if (curQ.hadErrorThisTurn) {
+            // Had a mistake during this turn -> must spell completely clean without red boxes to advance 0/3 -> 3/3!
+            persist();
+            playSfx("tap");
+            speakWord(curQ.word.en);
+            const curStg = getWordStage(uid);
+            curQ.feedbackHtml = `<span style="color:#B45309;">💪 拼对 <b>${curQ.word.en}</b> 啦！不过刚才标红过，本遍不计熟练度（当前 ${curStg}/${REQUIRED_CLEAN_SPELLS}），稍后一次全对就 +1 格哦～</span>`;
+            renderQuizArena();
+          } else {
+            // 100% clean blind-keyboard spell of a NEW word! Advance 1/3 -> 2/3 -> 3/3 (+1 ⭐)!
+            if (!saveState.masteryStage || typeof saveState.masteryStage !== "object") {
+              saveState.masteryStage = {};
+            }
+            const nextStage = Math.min(REQUIRED_CLEAN_SPELLS, getWordStage(uid) + 1);
+            saveState.masteryStage[uid] = nextStage;
+            if (saveState.mistakes[uid]) {
+              delete saveState.mistakes[uid];
+            }
+            if (nextStage >= REQUIRED_CLEAN_SPELLS) {
+              saveState.mastered[uid] = true;
+              saveState.stars += 1;
+              session.earnedStars = (session.earnedStars || 0) + 1;
+              reviewCredit(uid, true, true);
+              persist();
+              playSfx("win", session.combo + 1);
+              speakWord(curQ.word.en);
+              curQ.feedbackHtml = `<span class="fb-good">🎉 3/3 彻底熟练毕业！<b>${curQ.word.en}</b>（🟢🟢🟢 +1 ⭐ 可去点亮/升级元素！）</span>`;
+            } else {
+              session.progressedWords = (session.progressedWords || 0) + 1;
+              persist();
+              playSfx("win", session.combo);
+              speakWord(curQ.word.en);
+              const dots = "🟢".repeat(nextStage) + "⚪".repeat(REQUIRED_CLEAN_SPELLS - nextStage);
+              curQ.feedbackHtml = `<span class="fb-good">🌱 独立盲拼对第 ${nextStage} 遍！<b>${curQ.word.en}</b>（${dots} ${nextStage}/${REQUIRED_CLEAN_SPELLS} · 再独立拼对 ${REQUIRED_CLEAN_SPELLS - nextStage} 遍拿 +1 ⭐！）</span>`;
+            }
+            renderQuizArena();
+          }
+        }
+
+        setTimeout(() => {
+          session.qIdx += 1;
+          setupQuizQuestion();
+        }, 1100);
+      } else {
+        playSfx("oops");
+        markWordMistake(curQ.word);
+        curQ.feedbackHtml = `<span class="fb-oops">😿 标红的格子字母不对哦，正在自动帮你清空错格，再试一次！</span>`;
+        renderQuizArena();
+
+        setTimeout(() => {
+          if (!curQ) return;
+          curQ.flatSlots.forEach(s => {
+            if (s.state === "wrong") {
+              releaseTile(s);
+              s.val = "";
+              s.state = "idle";
+            }
+          });
+          curQ.cursor = firstWrongIdx >= 0 ? firstWrongIdx : 0;
+          renderQuizArena();
+        }, 820);
+      }
+    }
+
+    // Physical Keyboard Listener (Desktop & iPad Magic Keyboard!)
+    window.addEventListener("keydown", (e) => {
+      if (!session || session.phase !== "quiz" || !curQ || curQ.locked) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        if (saveState.inputMode === "blocks") {
+          const tiles = curQ.tilesByWord[curQ.activeWordIdx] || [];
+          const match = tiles.find(t => !t.used && t.lower === e.key.toLowerCase());
+          if (match) onTileTap(match.id);
+        } else {
+          inputLetter(e.key);
+        }
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === " ") {
+        e.preventDefault();
+        speakWord(curQ.word.en);
+      }
+    });
+
+    // =========================================================================
+    // Session Complete & Confetti Celebration
+    // =========================================================================
+    function spawnConfetti() {
+      const colors = ["#FF6B7A", "#FFB830", "#2ECC8B", "#3B9EFF", "#9B6BFF"];
+      for (let i = 0; i < 42; i++) {
+        const d = document.createElement("div");
+        d.className = "confetti-piece";
+        d.style.left = Math.random() * 100 + "vw";
+        d.style.top = "-12px";
+        d.style.background = colors[i % colors.length];
+        d.style.animationDuration = (1.1 + Math.random() * 0.9) + "s";
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 2100);
+      }
+    }
+
+    function startDrillRemainingNew() {
+      if (!session || !session.pendingNewWords || !session.pendingNewWords.length) return;
+      unlockAudio();
+      const list = [...session.pendingNewWords];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      saveState.inputMode = "keyboard";
+      persist();
+      session = {
+        mode: session.mode,
+        unit: session.unit,
+        groups: session.groups,
+        groupIdx: session.groupIdx,
+        shuffleOrder: true,
+        phase: "quiz",
+        queue: list.map(w => ({ word: w, isRetry: false })),
+        qIdx: 0,
+        combo: 0,
+        firstTryClean: 0,
+        earnedStars: 0,
+        earnedPower: 0,
+        progressedWords: 0
+      };
+      setupQuizQuestion();
+    }
+
+    function renderSessionComplete() {
+      playSfx("fanfare");
+      spawnConfetti();
+
+      // Find words from this round that still need more clean blind-keyboard passes to reach 3/3!
+      const uniqueWords = [];
+      const seenUids = new Set();
+      (session.queue || []).forEach(q => {
+        if (q.word && !seenUids.has(q.word.uid)) {
+          seenUids.add(q.word.uid);
+          uniqueWords.push(q.word);
+        }
+      });
+      const pendingNew = uniqueWords.filter(w => !saveState.mastered[w.uid]);
+      session.pendingNewWords = pendingNew;
+
+      let retryNewBtnHtml = "";
+      if (pendingNew.length > 0 && session.mode !== "review_power") {
+        retryNewBtnHtml = `
+          <button class="btn-3d btn-coral" style="font-size:15.5px;padding:12px 20px;"
+                  onclick="startDrillRemainingNew()">
+            🔥 趁热再盲拼一遍未满 3 遍的新词（剩 ${pendingNew.length} 词拿 ⭐）
+          </button>
+        `;
+      }
+
+      let nextBtnHtml = "";
+      if (session.mode === "group_learn" && session.groupIdx < session.groups.length - 1) {
+        nextBtnHtml = `
+          <button class="btn-3d btn-mint" style="font-size:16px;padding:13px 22px;"
+                  onclick="startUnitLearn('${session.unit.id}', ${session.groupIdx + 1})">
+            继续下一组（第 ${session.groupIdx + 2} 组）🚀
+          </button>
+        `;
+      } else if (session.mode === "group_learn") {
+        nextBtnHtml = `
+          <button class="btn-3d btn-sunny" style="font-size:16px;padding:13px 22px;"
+                  onclick="startUnitExam('${session.unit.id}', true)">
+            全组学完啦！挑战本单元盲拼小考 🏆
+          </button>
+        `;
+      } else if (session.mode === "review_power" && getReadyReviewWords().length > 0) {
+        nextBtnHtml = `
+          <button class="btn-3d btn-mint" style="font-size:16px;padding:13px 22px;"
+                  onclick="startPowerReview()">
+            ⚡ 再来一轮熟词充能（剩 ${getReadyReviewWords().length} 词可充）
+          </button>
+        `;
+      }
+
+      const sum = window.StarElementsHub ? window.StarElementsHub.getSummary() : null;
+      const roundBadges = [];
+      if (session.earnedStars > 0) roundBadges.push(`本轮 3/3 毕业新获 <b>+${session.earnedStars} ⭐</b>`);
+      if (session.progressedWords > 0) roundBadges.push(`新词熟练度提升 <b>${session.progressedWords} 次</b>`);
+      if (session.earnedPower > 0) roundBadges.push(`本轮充能 <b>+${session.earnedPower} ⚡</b>`);
+
+      document.getElementById("mainView").innerHTML = `
+        <div class="stage-panel win-box">
+          <div class="win-trophy">🏆</div>
+          <div style="display:flex;justify-content:center;margin-bottom:10px;">
+            <div class="cat-avatar">${catMascotSvg("win")}</div>
+          </div>
+          <h2 style="font-size:26px;margin:8px 0;">太厉害啦！本轮过关！🎉</h2>
+          <p style="font-size:15px;color:#5A6B85;font-weight:700;margin:6px 0 20px;line-height:1.7;">
+            ${roundBadges.length ? roundBadges.join(" · ") + "<br/>" : "所有单词和句子都已经亲手拼对过关啦！<br/>"}
+            ${pendingNew.length ? `还有 <b>${pendingNew.length}</b> 个新词未满 3 遍独立盲拼，点下面红色按钮趁热巩固就能直接拿 ⭐ 哦！<br/>` : ""}
+            ${sum
+              ? `当前可用星星：<b>⭐ ${sum.availableStars}</b>（累计 ${sum.totalStars} ⭐） · 可用发电能量：<b>⚡ ${sum.availablePower}</b>`
+              : `当前累计星星：<b>⭐ ${saveState.stars}</b>`}
+          </p>
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+            ${retryNewBtnHtml}
+            ${sum && sum.availableStars > 0 ? `
+              <a class="btn-3d btn-sunny" style="text-decoration:none;font-size:15.5px;padding:12px 20px;" href="../elements/">
+                ⭐ 去元素表点亮/升星 (可用 ${sum.availableStars}⭐)
+              </a>
+            ` : ""}
+            ${sum && sum.availablePower > 0 ? `
+              <a class="btn-3d btn-sky" style="text-decoration:none;font-size:15.5px;padding:12px 20px;" href="../reactor/">
+                ⚡ 去核电站给小镇供电 (可用 ${sum.availablePower}⚡)
+              </a>
+            ` : ""}
+            ${nextBtnHtml}
+            <button class="btn-3d btn-ghost" onclick="goHome()">🏠 返回单元地图</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Mode 4: Interactive Word Wall (Tap to Speak + Blur Self-Test)
+    // =========================================================================
+    let wallBlur = false;
+    function openWordWall(unitId) {
+      unlockAudio();
+      const unit = UNITS.find(u => u.id === unitId);
+      if (!unit) return;
+      session = { mode: "wall", unit };
+      renderWordWall();
+    }
+
+    function toggleWallBlur() {
+      wallBlur = !wallBlur;
+      renderWordWall();
+    }
+
+    function renderWordWall() {
+      const u = session.unit;
+      document.getElementById("mainView").innerHTML = `
+        <div class="stage-panel">
+          <div class="stage-header">
+            <button class="btn-3d btn-ghost" style="padding:8px 14px;font-size:13.5px;" onclick="goHome()">← 返回地图</button>
+            <div style="font-weight:900;font-size:17px;">${u.icon} ${u.tag} · 点读词表墙（点任意卡片听发音）</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-3d btn-ghost" style="padding:8px 13px;font-size:13px;" onclick="toggleWallBlur()">
+                ${wallBlur ? "👀 显示英文" : "🙈 遮住英文自测"}
+              </button>
+              <button class="btn-3d btn-sky" style="padding:8px 14px;font-size:13px;" onclick="startUnitLearn('${u.id}', 0)">
+                去闯关 🚀
+              </button>
+            </div>
+          </div>
+
+          <div class="wall-grid">
+            ${u.words.map(w => {
+              const stg = getWordStage(w.uid);
+              const badge = stg >= REQUIRED_CLEAN_SPELLS ? "✅" : (stg > 0 ? `<span style="font-size:12px;font-weight:900;color:#059669;">${stg}/3</span>` : "🔊");
+              return `
+                <div class="wall-item" onclick="speakWord(${JSON.stringify(w.en).replace(/"/g, '&quot;')})">
+                  <div>
+                    <div class="wall-en ${wallBlur ? "blurred" : ""}">${w.en}</div>
+                    <div class="wall-zh">${w.no}. ${w.zh} ${w.hint ? `<span style="color:#845EF7">(${w.hint})</span>` : ""}</div>
+                  </div>
+                  <div style="font-size:22px;flex-shrink:0;">
+                    ${badge}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // Boot!
+    goHome();
+  </script>
+  <script src="../shared/star-ai-widget.js" data-persona="meow_cat" data-page="english"></script>
+</body>
+</html>

@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>3D 太阳系动态模拟器 - Solar System Explorer</title>
+    <!-- Local Three.js & OrbitControls (zero external CDN dependency for iPhone X / China network) -->
+    <script src="./vendor/three.min.js"></script>
+    <script src="./vendor/OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --primary: #00f0ff;
+            --primary-glow: rgba(0, 240, 255, 0.4);
+            --accent: #ffb703;
+            --bg-glass: rgba(10, 15, 30, 0.75);
+            --border-glass: rgba(0, 240, 255, 0.25);
+            --text-main: #f0f6fc;
+            --text-muted: #8b9bb4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #03050a;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            color: var(--text-main);
+        }
+
+        #webgl-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            touch-action: none;
+        }
+
+        /* Glassmorphism Panel Common Style */
+        .glass-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-glass);
+            border-radius: 14px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(0, 240, 255, 0.08);
+            pointer-events: auto;
+        }
+
+        /* Top Header */
+        header {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 22px;
+        }
+
+        .logo-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffaa00 0%, #ff4500 80%);
+            box-shadow: 0 0 16px #ff7700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .title-group h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ffffff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-group p {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Top Right Control Box */
+        .controls-panel {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            z-index: 10;
+            width: 310px;
+            padding: 18px 20px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .controls-header span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .ctrl-group {
+            margin-bottom: 14px;
+        }
+
+        .ctrl-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #d1d9e6;
+            margin-bottom: 6px;
+        }
+
+        .slider-val {
+            font-family: 'Orbitron', monospace;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.15);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Toggle switches */
+        .toggles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .toggle-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #ccd6e6;
+        }
+
+        .toggle-btn.active {
+            background: rgba(0, 240, 255, 0.15);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #555;
+            transition: 0.2s;
+        }
+
+        .toggle-btn.active .indicator {
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        /* Action Buttons */
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px 12px;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: var(--primary);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: #03050a;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* Left/Center Planet Detail Modal / Card */
+        .planet-card {
+            position: absolute;
+            left: 24px;
+            bottom: 100px;
+            width: 320px;
+            padding: 22px;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .planet-card.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .planet-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .planet-title-zh {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .planet-title-en {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .close-card-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .close-card-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .planet-desc {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #c4d1e2;
+            margin-bottom: 16px;
+        }
+
+        .planet-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        /* Bottom Planet Quick-Navigation Carousel */
+        .bottom-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            max-width: 95vw;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .bottom-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-planet-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 6px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .nav-planet-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .nav-planet-btn.active {
+            color: var(--primary);
+            background: rgba(0, 240, 255, 0.12);
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+        }
+
+        .nav-planet-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 6px currentColor;
+        }
+
+        .nav-planet-name {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* 3D Floating Labels */
+        .planet-label {
+            position: absolute;
+            transform: translate(-50%, -140%);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            pointer-events: auto;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: rgba(10, 15, 30, 0.65);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            display: none;
+        }
+
+        .planet-label:hover {
+            background: var(--primary);
+            color: #03050a;
+            border-color: #fff;
+            box-shadow: 0 0 12px var(--primary);
+            transform: translate(-50%, -150%) scale(1.1);
+        }
+
+        /* Ambient Audio Indicator */
+        .audio-btn {
+            position: absolute;
+            top: 20px;
+            left: 310px;
+            z-index: 10;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            transition: 0.2s;
+        }
+
+        .audio-btn.playing {
+            color: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        /* Hint helper */
+        .view-hint {
+            position: absolute;
+            left: 24px;
+            bottom: 24px;
+            z-index: 5;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            pointer-events: none;
+            line-height: 1.5;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 768px) {
+            .controls-panel {
+                width: calc(100% - 48px);
+                top: auto;
+                bottom: 80px;
+                right: 24px;
+                display: none; /* Can be toggled */
+            }
+            .planet-card {
+                width: calc(100% - 48px);
+                bottom: 90px;
+            }
+            .audio-btn {
+                left: auto;
+                right: 24px;
+                top: 20px;
+            }
+        }
+        .back-home-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 10px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            background: rgba(0, 240, 255, 0.12);
+            color: #9ff7ff;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .back-home-pill:hover {
+            background: rgba(0, 240, 255, 0.26);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D WebGL Canvas Layer -->
+    <div id="webgl-container"></div>
+
+    <!-- 3D HTML Labels Overlay Container -->
+    <div id="labels-container" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 5;"></div>
+
+    <!-- Header / Branding -->
+    <header class="glass-panel">
+        <div class="logo-badge">☀️</div>
+        <div class="title-group">
+            <h1>SOLAR SYSTEM 3D</h1>
+            <p>太阳系动态模拟器 · 探索宇宙</p>
+        </div>
+            <a class="back-home-pill" href="../">← 星星主页</a>
+    </header>
+
+    <!-- Cosmic Ambient Sound Toggle (Web Audio API Synthesizer) -->
+    <div id="audio-toggle" class="audio-btn" title="开启/关闭深空沉浸音效">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+    </div>
+
+    <!-- Control Panel -->
+    <aside class="glass-panel controls-panel">
+        <div class="controls-header">
+            <span>⚙️ 控制中心</span>
+            <span style="font-size: 10px; color: var(--text-muted);">实时调控</span>
+        </div>
+
+        <!-- Speed control -->
+        <div class="ctrl-group">
+            <div class="ctrl-row">
+                <span>公转速率倍率</span>
+                <span id="speed-val" class="slider-val">1.0x</span>
+            </div>
+            <input type="range" id="speed-slider" min="0" max="5" step="0.1" value="1.0">
+        </div>
+
+        <!-- Scale / Planet Size Boost -->
+        <div class="ctrl-group">
+            <div class="ctrl-row">
+                <span>天体相对尺寸放大</span>
+                <span id="size-val" class="slider-val">1.0x</span>
+            </div>
+            <input type="range" id="size-slider" min="0.5" max="3" step="0.1" value="1.0">
+        </div>
+
+        <!-- Light intensity -->
+        <div class="ctrl-group">
+            <div class="ctrl-row">
+                <span>太阳光照强度</span>
+                <span id="light-val" class="slider-val">2.5</span>
+            </div>
+            <input type="range" id="light-slider" min="0.5" max="5.0" step="0.1" value="2.5">
+        </div>
+
+        <!-- Toggles -->
+        <div class="toggles-grid">
+            <div id="toggle-orbits" class="toggle-btn active">
+                <span>公转轨道</span>
+                <span class="indicator"></span>
+            </div>
+            <div id="toggle-labels" class="toggle-btn active">
+                <span>天体标签</span>
+                <span class="indicator"></span>
+            </div>
+            <div id="toggle-asteroids" class="toggle-btn active">
+                <span>小行星带</span>
+                <span class="indicator"></span>
+            </div>
+            <div id="toggle-auto-rot" class="toggle-btn">
+                <span>全景慢转</span>
+                <span class="indicator"></span>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="btn-row">
+            <button id="btn-pause-resume" class="action-btn">
+                <span id="pause-icon">⏸️</span> <span id="pause-text">暂停运转</span>
+            </button>
+            <button id="btn-reset-view" class="action-btn">
+                <span>🔭</span> 全景视角
+            </button>
+        </div>
+    </aside>
+
+    <!-- Planet Information Card -->
+    <article id="planet-card" class="glass-panel planet-card">
+        <div class="planet-card-header">
+            <div>
+                <div id="card-name-zh" class="planet-title-zh">地球</div>
+                <div id="card-name-en" class="planet-title-en">Earth</div>
+            </div>
+            <button id="close-card" class="close-card-btn" title="关闭">✕</button>
+        </div>
+        <p id="card-desc" class="planet-desc">我们的家园，表面约71%被海洋覆盖，是目前已知宇宙中唯一孕育生命的天体，拥有一颗相伴相随的天然卫星——月球。</p>
+        <div class="planet-stats">
+            <div class="stat-item">
+                <span class="stat-label">距日距离</span>
+                <span id="stat-dist" class="stat-value">1.00 AU</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">赤道直径</span>
+                <span id="stat-dia" class="stat-value">12,742 km</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">公转周期</span>
+                <span id="stat-orbit" class="stat-value">365.25 天</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">自转周期</span>
+                <span id="stat-rot" class="stat-value">23.9 小时</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- Bottom Planet Bar -->
+    <nav class="glass-panel bottom-nav" id="bottom-nav">
+        <!-- Rendered dynamically by JS -->
+    </nav>
+
+    <!-- View Hints -->
+    <div class="view-hint">
+        💡 鼠标左键拖拽旋转 · 滚轮缩放 · 右键平移<br>
+        💡 点击任意行星可镜头平滑特写追踪
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. 宇宙与天体数据配置 (Astronomical Data & Config)
+           ========================================================================== */
+        const PLANETS_DATA = [
+            {
+                id: 'sun',
+                nameZh: '太阳',
+                nameEn: 'The Sun',
+                radius: 14,
+                distance: 0,
+                color: '#ffaa00',
+                orbitSpeed: 0,
+                rotationSpeed: 0.003,
+                desc: '太阳系的中心天体，一颗黄矮星，占太阳系总质量的99.86%，源源不断地向太空中释放光和热，哺育着整个星系。',
+                stats: { dist: '0 AU', dia: '1,392,700 km', orbit: '—', rot: '25.4 天' }
+            },
+            {
+                id: 'mercury',
+                nameZh: '水星',
+                nameEn: 'Mercury',
+                radius: 1.4,
+                distance: 28,
+                color: '#9e9e9e',
+                orbitSpeed: 0.038,
+                rotationSpeed: 0.005,
+                desc: '距离太阳最近的行星，表面布满撞击坑。由于几乎没有大气层保温，朝向太阳面极其灼热，背阳面则极为严寒。',
+                stats: { dist: '0.39 AU', dia: '4,879 km', orbit: '88 天', rot: '58.6 天' }
+            },
+            {
+                id: 'venus',
+                nameZh: '金星',
+                nameEn: 'Venus',
+                radius: 2.2,
+                distance: 42,
+                color: '#e3bb76',
+                orbitSpeed: 0.025,
+                rotationSpeed: -0.002, // 逆向自转
+                desc: '太阳系中最热的行星，拥有极其浓厚的大气层，主要由二氧化碳构成，产生剧烈的失控温室效应，表面温度高达460℃以上。',
+                stats: { dist: '0.72 AU', dia: '12,104 km', orbit: '224.7 天', rot: '243 天(逆向)' }
+            },
+            {
+                id: 'earth',
+                nameZh: '地球',
+                nameEn: 'Earth',
+                radius: 2.4,
+                distance: 58,
+                color: '#2b82c9',
+                orbitSpeed: 0.018,
+                rotationSpeed: 0.015,
+                desc: '人类的摇篮，蓝色的生命绿洲。地表约71%被液态水覆盖，富含氧气的大气层与地磁场共同守护着亿万生灵。',
+                stats: { dist: '1.00 AU', dia: '12,742 km', orbit: '365.25 天', rot: '23.9 小时' },
+                hasMoon: true
+            },
+            {
+                id: 'mars',
+                nameZh: '火星',
+                nameEn: 'Mars',
+                radius: 1.7,
+                distance: 76,
+                color: '#cc5533',
+                orbitSpeed: 0.013,
+                rotationSpeed: 0.014,
+                desc: '著名的“红色星球”，表面富含氧化铁（铁锈），拥有太阳系已知的最高火山奥林匹斯山以及巨大的水手号峡谷。',
+                stats: { dist: '1.52 AU', dia: '6,779 km', orbit: '687 天', rot: '24.6 小时' }
+            },
+            {
+                id: 'jupiter',
+                nameZh: '木星',
+                nameEn: 'Jupiter',
+                radius: 6.2,
+                distance: 110,
+                color: '#d4a373',
+                orbitSpeed: 0.007,
+                rotationSpeed: 0.03,
+                desc: '太阳系八大行星之王，体积是地球的1300多倍，气态巨行星。其表面最显著的标志是持续了数百年的巨大风暴——大红斑。',
+                stats: { dist: '5.20 AU', dia: '139,820 km', orbit: '11.86 年', rot: '9.9 小时' }
+            },
+            {
+                id: 'saturn',
+                nameZh: '土星',
+                nameEn: 'Saturn',
+                radius: 5.2,
+                distance: 148,
+                color: '#e0cda9',
+                orbitSpeed: 0.005,
+                rotationSpeed: 0.028,
+                desc: '以无比瑰丽的宏伟光环闻名遐迩，光环主要由冰块和碎石块构成。密度很小，如果有一个足够大的海洋，土星甚至能浮在水面上。',
+                stats: { dist: '9.58 AU', dia: '116,460 km', orbit: '29.45 年', rot: '10.7 小时' },
+                hasRings: true
+            },
+            {
+                id: 'uranus',
+                nameZh: '天王星',
+                nameEn: 'Uranus',
+                radius: 3.6,
+                distance: 184,
+                color: '#70d6ff',
+                orbitSpeed: 0.0035,
+                rotationSpeed: 0.018,
+                desc: '冰巨行星，大气富含甲烷因此呈现梦幻的冰蓝色。最独特的特征是其自转轴倾斜角高达98度，几乎是“横躺着”绕太阳公转。',
+                stats: { dist: '19.2 AU', dia: '50,724 km', orbit: '84 年', rot: '17.2 小时' },
+                hasThinRings: true
+            },
+            {
+                id: 'neptune',
+                nameZh: '海王星',
+                nameEn: 'Neptune',
+                radius: 3.5,
+                distance: 218,
+                color: '#2a59a8',
+                orbitSpeed: 0.0026,
+                rotationSpeed: 0.019,
+                desc: '距离太阳最遥远的行星，深邃幽蓝的冰巨星，拥有太阳系中最狂暴的超级飓风系统，风速可超过音速达到每小时2100公里。',
+                stats: { dist: '30.1 AU', dia: '49,244 km', orbit: '164.8 年', rot: '16.1 小时' }
+            }
+        ];
+
+        const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 820;
+
+        /* ==========================================================================
+           2. 动态生成高保真程序化纹理 (Procedural Textures - 100% 免除本地跨域限制)
+           ========================================================================== */
+        const TextureGenerator = {
+            // 手机/老 iPhone 自动减半贴图边长，省 75% 显存防 iOS Safari 闪退黑屏
+            makeCanvas(w, h) {
+                const c = document.createElement('canvas');
+                c.width = IS_MOBILE ? Math.max(256, Math.floor(w / 2)) : w;
+                c.height = IS_MOBILE ? Math.max(128, Math.floor(h / 2)) : h;
+                return c;
+            },
+            // 简单的分形噪声辅助函数
+            noise(x, y) {
+                const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+                return n - Math.floor(n);
+            },
+
+            // 太阳表面动态火芒与光斑纹理
+            createSunTexture() {
+                const canvas = this.makeCanvas(1024, 512);
+                const ctx = canvas.getContext('2d');
+
+                // 底色
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#ff3b00');
+                grad.addColorStop(0.5, '#ff8800');
+                grad.addColorStop(1, '#ff3b00');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 太阳黑子与耀斑杂波
+                for (let i = 0; i < 4000; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const r = Math.random() * 8 + 1;
+                    const opacity = Math.random() * 0.45;
+                    ctx.fillStyle = Math.random() > 0.4 ? `rgba(255, 230, 100, ${opacity})` : `rgba(180, 20, 0, ${opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 水星表面撞击坑纹理
+            createMercuryTexture() {
+                const canvas = this.makeCanvas(512, 256);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#7a7672';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = 0; i < 1500; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const r = Math.random() * 6 + 1;
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(40,40,40,0.35)' : 'rgba(180,180,180,0.3)';
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 金星浓厚云系
+            createVenusTexture() {
+                const canvas = this.makeCanvas(512, 256);
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#e5be82');
+                grad.addColorStop(0.25, '#c99b58');
+                grad.addColorStop(0.5, '#edd2a4');
+                grad.addColorStop(0.75, '#be8f4c');
+                grad.addColorStop(1, '#e5be82');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 柔和条纹
+                for (let y = 0; y < canvas.height; y += 4) {
+                    ctx.fillStyle = `rgba(255, 240, 200, ${Math.sin(y * 0.1) * 0.15 + 0.1})`;
+                    ctx.fillRect(0, y, canvas.width, 3);
+                }
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 地球大陆、海洋与极地冰盖
+            createEarthTexture() {
+                const canvas = this.makeCanvas(1024, 512);
+                const ctx = canvas.getContext('2d');
+
+                // 海洋深蓝
+                const oceanGrad = ctx.createRadialGradient(512, 256, 10, 512, 256, 600);
+                oceanGrad.addColorStop(0, '#10396b');
+                oceanGrad.addColorStop(1, '#071f40');
+                ctx.fillStyle = oceanGrad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 绘制随机大陆板块 (欧亚、美洲、非洲、澳洲感)
+                ctx.fillStyle = '#2f663b'; // 森林绿
+                const continents = [
+                    { x: 300, y: 180, rx: 140, ry: 70 }, // 欧亚
+                    { x: 340, y: 300, rx: 80, ry: 90 },  // 非洲
+                    { x: 750, y: 190, rx: 100, ry: 80 }, // 北美
+                    { x: 800, y: 340, rx: 70, ry: 100 }, // 南美
+                    { x: 480, y: 380, rx: 60, ry: 50 },  // 澳洲
+                ];
+
+                continents.forEach(c => {
+                    ctx.beginPath();
+                    for (let a = 0; a < Math.PI * 2; a += 0.2) {
+                        const distOffset = (Math.sin(a * 5) + Math.cos(a * 3)) * 18;
+                        const px = c.x + Math.cos(a) * (c.rx + distOffset);
+                        const py = c.y + Math.sin(a) * (c.ry + distOffset);
+                        if (a === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                });
+
+                // 大陆山脉与沙地黄绿渐变过渡
+                for (let i = 0; i < 600; i++) {
+                    const cx = (Math.random() * 0.8 + 0.1) * canvas.width;
+                    const cy = (Math.random() * 0.6 + 0.2) * canvas.height;
+                    ctx.fillStyle = Math.random() > 0.4 ? 'rgba(100, 140, 50, 0.4)' : 'rgba(170, 145, 80, 0.4)';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, Math.random() * 15 + 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 南北两极冰盖
+                ctx.fillStyle = '#e8f4f8';
+                ctx.fillRect(0, 0, canvas.width, 35);
+                ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 地球动态云层纹理 (带半透明通道)
+            createEarthCloudsTexture() {
+                const canvas = this.makeCanvas(1024, 512);
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = 0; i < 1200; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = 50 + Math.random() * (canvas.height - 100);
+                    const rx = Math.random() * 35 + 10;
+                    const ry = Math.random() * 15 + 5;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.4 + 0.1})`;
+                    ctx.beginPath();
+                    ctx.ellipse(x, y, rx, ry, Math.random() * 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 火星红褐氧化铁与极冠
+            createMarsTexture() {
+                const canvas = this.makeCanvas(512, 256);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#a64426';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = 0; i < 800; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(80, 25, 10, 0.35)' : 'rgba(215, 105, 50, 0.3)';
+                    ctx.beginPath();
+                    ctx.arc(x, y, Math.random() * 20 + 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // 白色极冠
+                ctx.fillStyle = 'rgba(240, 240, 255, 0.8)';
+                ctx.fillRect(0, 0, canvas.width, 16);
+                ctx.fillRect(0, canvas.height - 18, canvas.width, 18);
+
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 木星气态条纹与著名大红斑
+            createJupiterTexture() {
+                const canvas = this.makeCanvas(1024, 512);
+                const ctx = canvas.getContext('2d');
+
+                // 绚烂的交替气流带
+                const bands = ['#c88b48', '#e8cca5', '#aa6a35', '#f2deb5', '#7f4422', '#cfa170', '#8b4b24'];
+                let curY = 0;
+                while (curY < canvas.height) {
+                    const h = Math.random() * 25 + 12;
+                    ctx.fillStyle = bands[Math.floor(Math.random() * bands.length)];
+                    ctx.fillRect(0, curY, canvas.width, h);
+                    curY += h;
+                }
+
+                // 气流涡旋与扰动
+                for (let i = 0; i < 300; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+                    ctx.beginPath();
+                    ctx.ellipse(x, y, 40, 8, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 木星著名的大红斑 (Great Red Spot)
+                ctx.fillStyle = '#ab3b1e';
+                ctx.beginPath();
+                ctx.ellipse(650, 320, 65, 38, -0.05, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ff7b54';
+                ctx.beginPath();
+                ctx.ellipse(650, 320, 42, 22, -0.05, 0, Math.PI * 2);
+                ctx.fill();
+
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 土星优雅光环纹理 (渐变与卡西尼缝)
+            createSaturnTexture() {
+                const canvas = this.makeCanvas(512, 256);
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#e5d7ba');
+                grad.addColorStop(0.3, '#d4c29d');
+                grad.addColorStop(0.6, '#edd9b9');
+                grad.addColorStop(1, '#c9b58f');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            createSaturnRingsTexture() {
+                const canvas = this.makeCanvas(512, 64);
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // 同心环纹理 (径向展开)
+                for (let x = 0; x < canvas.width; x++) {
+                    const norm = x / canvas.width;
+                    let alpha = Math.sin(norm * Math.PI) * 0.85;
+
+                    // 卡西尼环缝 (Cassini Division 间隙)
+                    if (norm > 0.52 && norm < 0.6) {
+                        alpha = 0.03;
+                    }
+                    // 环的细密条纹
+                    const brightness = Math.floor(180 + Math.sin(x * 0.4) * 50);
+                    ctx.fillStyle = `rgba(${brightness + 20}, ${brightness}, ${brightness - 20}, ${alpha})`;
+                    ctx.fillRect(x, 0, 1, canvas.height);
+                }
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 天王星冰青色
+            createUranusTexture() {
+                const canvas = this.makeCanvas(256, 128);
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#98ebf7');
+                grad.addColorStop(0.5, '#62cfdf');
+                grad.addColorStop(1, '#98ebf7');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 海王星深邃天蓝
+            createNeptuneTexture() {
+                const canvas = this.makeCanvas(512, 256);
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#274b96');
+                grad.addColorStop(0.4, '#1b3b7c');
+                grad.addColorStop(0.7, '#2f59af');
+                grad.addColorStop(1, '#1e386f');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 白色轻纱状卷云
+                for (let i = 0; i < 80; i++) {
+                    const y = Math.random() * canvas.height;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+                    ctx.fillRect(Math.random() * canvas.width, y, Math.random() * 120 + 30, 2);
+                }
+                return new THREE.CanvasTexture(canvas);
+            },
+
+            // 太阳光冕辉光 Sprite 粒子纹理
+            createGlowTexture() {
+                const canvas = this.makeCanvas(256, 256);
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+                grad.addColorStop(0, 'rgba(255, 210, 100, 1)');
+                grad.addColorStop(0.2, 'rgba(255, 140, 30, 0.6)');
+                grad.addColorStop(0.6, 'rgba(255, 70, 0, 0.18)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 256, 256);
+                return new THREE.CanvasTexture(canvas);
+            }
+        };
+
+        /* ==========================================================================
+           3. Three.js 核心场景构建 (Scene, Camera, Lighting & Shaders)
+           ========================================================================== */
+        class SolarSystemApp {
+            constructor() {
+                this.container = document.getElementById('webgl-container');
+                this.labelsContainer = document.getElementById('labels-container');
+                
+                this.planets = [];
+                this.orbitLines = [];
+                this.labels = [];
+                
+                this.orbitSpeedMultiplier = 1.0;
+                this.planetSizeScale = 1.0;
+                this.isPaused = false;
+                this.showOrbits = true;
+                this.showLabels = true;
+                this.showAsteroids = true;
+                this.autoRotateScene = false;
+
+                this.targetFocus = null; // 当前聚焦天体
+                this.cameraTargetPos = new THREE.Vector3();
+                this.cameraOffset = new THREE.Vector3(0, 25, 45);
+
+                this.initScene();
+                this.createSunAndPlanets();
+                this.createAsteroidBelt();
+                this.createStarfield();
+                this.initUI();
+                this.bindEvents();
+                this.animate();
+            }
+
+            initScene() {
+                // 场景
+                this.scene = new THREE.Scene();
+
+                // 相机
+                this.camera = new THREE.PerspectiveCamera(
+                    50,
+                    window.innerWidth / window.innerHeight,
+                    0.5,
+                    3000
+                );
+                this.camera.position.set(0, 180, 320);
+
+                // 渲染器（老 iPhone X 自动轻量护航，防 3GB 内存显存溢出）
+                this.renderer = new THREE.WebGLRenderer({
+                    antialias: !IS_MOBILE,
+                    alpha: false,
+                    powerPreference: IS_MOBILE ? 'default' : 'high-performance'
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.toneMappingExposure = 1.1;
+                this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+                    e.preventDefault();
+                }, false);
+                this.container.appendChild(this.renderer.domElement);
+
+                // 轨道交互控制器
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.maxDistance = 1200;
+                this.controls.minDistance = 10;
+                this.controls.target.set(0, 0, 0);
+
+                // 光照体系: 太阳点光源 + 微弱宇宙漫反射环境光
+                this.sunLight = new THREE.PointLight(0xfff5e6, 2.5, 1200, 0.4);
+                this.scene.add(this.sunLight);
+
+                this.ambientLight = new THREE.AmbientLight(0x222a3d, 0.4);
+                this.scene.add(this.ambientLight);
+            }
+
+            // 创建太阳与八大行星系统
+            createSunAndPlanets() {
+                PLANETS_DATA.forEach(data => {
+                    const isSun = data.id === 'sun';
+                    const group = new THREE.Group();
+                    this.scene.add(group);
+
+                    let mesh, cloudsMesh, ringsMesh, moonMesh, moonOrbitGroup;
+                    let texture;
+
+                    // 1. 获取专属程序化材质纹理
+                    switch (data.id) {
+                        case 'sun': texture = TextureGenerator.createSunTexture(); break;
+                        case 'mercury': texture = TextureGenerator.createMercuryTexture(); break;
+                        case 'venus': texture = TextureGenerator.createVenusTexture(); break;
+                        case 'earth': texture = TextureGenerator.createEarthTexture(); break;
+                        case 'mars': texture = TextureGenerator.createMarsTexture(); break;
+                        case 'jupiter': texture = TextureGenerator.createJupiterTexture(); break;
+                        case 'saturn': texture = TextureGenerator.createSaturnTexture(); break;
+                        case 'uranus': texture = TextureGenerator.createUranusTexture(); break;
+                        case 'neptune': texture = TextureGenerator.createNeptuneTexture(); break;
+                    }
+
+                    // 2. 网格与材质创建
+                    if (isSun) {
+                        const geometry = new THREE.SphereGeometry(data.radius, 48, 48);
+                        const material = new THREE.MeshBasicMaterial({
+                            map: texture,
+                            color: 0xffffff
+                        });
+                        mesh = new THREE.Mesh(geometry, material);
+                        group.add(mesh);
+
+                        // 太阳辉光 Sprite
+                        const glowMat = new THREE.SpriteMaterial({
+                            map: TextureGenerator.createGlowTexture(),
+                            blending: THREE.AdditiveBlending,
+                            transparent: true,
+                            depthWrite: false
+                        });
+                        const glowSprite = new THREE.Sprite(glowMat);
+                        glowSprite.scale.set(data.radius * 3.6, data.radius * 3.6, 1.0);
+                        mesh.add(glowSprite);
+
+                        // 外层脉动光晕网格
+                        const coronaGeo = new THREE.SphereGeometry(data.radius * 1.08, 32, 32);
+                        const coronaMat = new THREE.MeshBasicMaterial({
+                            color: 0xffaa00,
+                            transparent: true,
+                            opacity: 0.25,
+                            wireframe: true
+                        });
+                        this.sunCorona = new THREE.Mesh(coronaGeo, coronaMat);
+                        group.add(this.sunCorona);
+
+                    } else {
+                        // 行星材质受光照影响
+                        const geometry = new THREE.SphereGeometry(data.radius, 36, 36);
+                        const material = new THREE.MeshStandardMaterial({
+                            map: texture,
+                            roughness: 0.8,
+                            metalness: 0.1
+                        });
+                        mesh = new THREE.Mesh(geometry, material);
+                        group.add(mesh);
+
+                        // 地球附加云层与月球系统
+                        if (data.hasMoon) {
+                            // 大气云层
+                            const cloudGeo = new THREE.SphereGeometry(data.radius * 1.025, 36, 36);
+                            const cloudMat = new THREE.MeshStandardMaterial({
+                                map: TextureGenerator.createEarthCloudsTexture(),
+                                transparent: true,
+                                opacity: 0.75,
+                                blending: THREE.AdditiveBlending
+                            });
+                            cloudsMesh = new THREE.Mesh(cloudGeo, cloudMat);
+                            mesh.add(cloudsMesh);
+
+                            // 月球系统
+                            moonOrbitGroup = new THREE.Group();
+                            mesh.add(moonOrbitGroup);
+
+                            const moonGeo = new THREE.SphereGeometry(0.55, 20, 20);
+                            const moonMat = new THREE.MeshStandardMaterial({
+                                color: 0xcccccc,
+                                roughness: 0.9
+                            });
+                            moonMesh = new THREE.Mesh(moonGeo, moonMat);
+                            moonMesh.position.set(4.5, 0, 0);
+                            moonOrbitGroup.add(moonMesh);
+                        }
+
+                        // 土星美丽光环
+                        if (data.hasRings) {
+                            const innerR = data.radius * 1.35;
+                            const outerR = data.radius * 2.5;
+                            const ringGeo = new THREE.RingGeometry(innerR, outerR, 64);
+                            
+                            // 修正环的 UV 映射使其径向分布
+                            const pos = ringGeo.attributes.position;
+                            const uvs = ringGeo.attributes.uv;
+                            for (let i = 0; i < pos.count; i++) {
+                                const x = pos.getX(i);
+                                const y = pos.getY(i);
+                                const len = Math.sqrt(x * x + y * y);
+                                const u = (len - innerR) / (outerR - innerR);
+                                uvs.setXY(i, u, 0.5);
+                            }
+
+                            const ringMat = new THREE.MeshBasicMaterial({
+                                map: TextureGenerator.createSaturnRingsTexture(),
+                                side: THREE.DoubleSide,
+                                transparent: true,
+                                opacity: 0.95
+                            });
+                            ringsMesh = new THREE.Mesh(ringGeo, ringMat);
+                            ringsMesh.rotation.x = Math.PI / 2 + 0.35; // 倾角
+                            mesh.add(ringsMesh);
+                        }
+
+                        // 天王星微光环 (倾斜98度)
+                        if (data.hasThinRings) {
+                            const ringGeo = new THREE.RingGeometry(data.radius * 1.3, data.radius * 1.6, 48);
+                            const ringMat = new THREE.MeshBasicMaterial({
+                                color: 0xa8f0ff,
+                                side: THREE.DoubleSide,
+                                transparent: true,
+                                opacity: 0.35
+                            });
+                            ringsMesh = new THREE.Mesh(ringGeo, ringMat);
+                            ringsMesh.rotation.y = Math.PI / 2 + 0.15;
+                            mesh.add(ringsMesh);
+                        }
+
+                        // 公转轨道线
+                        const orbitCurve = new THREE.EllipseCurve(
+                            0, 0,
+                            data.distance, data.distance,
+                            0, 2 * Math.PI,
+                            false, 0
+                        );
+                        const points = orbitCurve.getPoints(120);
+                        const orbitGeo = new THREE.BufferGeometry().setFromPoints(
+                            points.map(p => new THREE.Vector3(p.x, 0, p.y))
+                        );
+                        const orbitMat = new THREE.LineBasicMaterial({
+                            color: new THREE.Color(data.color),
+                            transparent: true,
+                            opacity: 0.28
+                        });
+                        const orbitLine = new THREE.Line(orbitGeo, orbitMat);
+                        this.scene.add(orbitLine);
+                        this.orbitLines.push(orbitLine);
+                    }
+
+                    // 初始位置
+                    const initialAngle = Math.random() * Math.PI * 2;
+                    mesh.position.x = Math.cos(initialAngle) * data.distance;
+                    mesh.position.z = Math.sin(initialAngle) * data.distance;
+
+                    // 创建对应的 HTML 浮动 3D 标签
+                    const labelElem = document.createElement('div');
+                    labelElem.className = 'planet-label';
+                    labelElem.textContent = data.nameZh;
+                    labelElem.dataset.id = data.id;
+                    this.labelsContainer.appendChild(labelElem);
+
+                    const planetObj = {
+                        data,
+                        group,
+                        mesh,
+                        cloudsMesh,
+                        ringsMesh,
+                        moonOrbitGroup,
+                        angle: initialAngle,
+                        labelElem,
+                        baseRadius: data.radius
+                    };
+
+                    this.planets.push(planetObj);
+
+                    // 点击标签直达
+                    labelElem.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.focusOnPlanet(planetObj);
+                    });
+                });
+            }
+
+            // 创建火星与木星之间壮观的小行星带 (Asteroid Belt)
+            createAsteroidBelt() {
+                const count = 1800;
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+
+                const minRadius = 88;
+                const maxRadius = 100;
+
+                for (let i = 0; i < count; i++) {
+                    const radius = minRadius + Math.random() * (maxRadius - minRadius);
+                    const angle = Math.random() * Math.PI * 2;
+                    const height = (Math.random() - 0.5) * 6; // 稍微上下浮动
+
+                    positions[i * 3] = Math.cos(angle) * radius;
+                    positions[i * 3 + 1] = height;
+                    positions[i * 3 + 2] = Math.sin(angle) * radius;
+
+                    // 浅灰、微红与暗褐碎屑颗粒
+                    const shade = 0.4 + Math.random() * 0.4;
+                    colors[i * 3] = shade;
+                    colors[i * 3 + 1] = shade * 0.95;
+                    colors[i * 3 + 2] = shade * 0.9;
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const material = new THREE.PointsMaterial({
+                    size: 1.2,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.75
+                });
+
+                this.asteroidBelt = new THREE.Points(geometry, material);
+                this.scene.add(this.asteroidBelt);
+            }
+
+            // 创建 3000+ 颗深空恒星背景
+            createStarfield() {
+                const starCount = IS_MOBILE ? 1200 : 3500;
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(starCount * 3);
+                const colors = new Float32Array(starCount * 3);
+
+                for (let i = 0; i < starCount; i++) {
+                    // 球面分布在远景
+                    const r = 900 + Math.random() * 800;
+                    const theta = 2 * Math.PI * Math.random();
+                    const phi = Math.acos(2 * Math.random() - 1);
+
+                    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+                    positions[i * 3 + 2] = r * Math.cos(phi);
+
+                    // 恒星光谱色彩 (白、蓝白、微黄、淡红)
+                    const colorType = Math.random();
+                    let color = new THREE.Color(0xffffff);
+                    if (colorType < 0.25) color = new THREE.Color(0x9bd0ff); // 偏蓝
+                    else if (colorType < 0.5) color = new THREE.Color(0xffe8a3); // 偏黄
+                    else if (colorType < 0.6) color = new THREE.Color(0xffb59e); // 偏红
+
+                    colors[i * 3] = color.r;
+                    colors[i * 3 + 1] = color.g;
+                    colors[i * 3 + 2] = color.b;
+                }
+
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+                const material = new THREE.PointsMaterial({
+                    size: 1.6,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.9
+                });
+
+                this.starfield = new THREE.Points(geometry, material);
+                this.scene.add(this.starfield);
+            }
+
+            /* ==========================================================================
+               4. 交互式 UI 与控制逻辑绑定 (UI Controls & Event Handlers)
+               ========================================================================== */
+            initUI() {
+                // 渲染底部行星快捷导航条
+                const bottomNav = document.getElementById('bottom-nav');
+                PLANETS_DATA.forEach(p => {
+                    const btn = document.createElement('button');
+                    btn.className = 'nav-planet-btn';
+                    btn.dataset.id = p.id;
+                    btn.innerHTML = `
+                        <span class="nav-planet-dot" style="background-color: ${p.color}; color: ${p.color}"></span>
+                        <span class="nav-planet-name">${p.nameZh}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        const target = this.planets.find(pl => pl.data.id === p.id);
+                        if (target) this.focusOnPlanet(target);
+                    });
+                    bottomNav.appendChild(btn);
+                });
+            }
+
+            bindEvents() {
+                // 视口尺寸响应
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                // 速率滑块
+                const speedSlider = document.getElementById('speed-slider');
+                const speedVal = document.getElementById('speed-val');
+                speedSlider.addEventListener('input', (e) => {
+                    this.orbitSpeedMultiplier = parseFloat(e.target.value);
+                    speedVal.textContent = this.orbitSpeedMultiplier.toFixed(1) + 'x';
+                });
+
+                // 尺寸比例滑块
+                const sizeSlider = document.getElementById('size-slider');
+                const sizeVal = document.getElementById('size-val');
+                sizeSlider.addEventListener('input', (e) => {
+                    this.planetSizeScale = parseFloat(e.target.value);
+                    sizeVal.textContent = this.planetSizeScale.toFixed(1) + 'x';
+                    this.updatePlanetScales();
+                });
+
+                // 太阳光强滑块
+                const lightSlider = document.getElementById('light-slider');
+                const lightVal = document.getElementById('light-val');
+                lightSlider.addEventListener('input', (e) => {
+                    const val = parseFloat(e.target.value);
+                    this.sunLight.intensity = val;
+                    lightVal.textContent = val.toFixed(1);
+                });
+
+                // 切换轨道显示
+                const toggleOrbits = document.getElementById('toggle-orbits');
+                toggleOrbits.addEventListener('click', () => {
+                    this.showOrbits = !this.showOrbits;
+                    toggleOrbits.classList.toggle('active', this.showOrbits);
+                    this.orbitLines.forEach(l => l.visible = this.showOrbits);
+                });
+
+                // 切换标签显示
+                const toggleLabels = document.getElementById('toggle-labels');
+                toggleLabels.addEventListener('click', () => {
+                    this.showLabels = !this.showLabels;
+                    toggleLabels.classList.toggle('active', this.showLabels);
+                });
+
+                // 切换小行星带
+                const toggleAsteroids = document.getElementById('toggle-asteroids');
+                toggleAsteroids.addEventListener('click', () => {
+                    this.showAsteroids = !this.showAsteroids;
+                    toggleAsteroids.classList.toggle('active', this.showAsteroids);
+                    if (this.asteroidBelt) this.asteroidBelt.visible = this.showAsteroids;
+                });
+
+                // 切换全景自转
+                const toggleAutoRot = document.getElementById('toggle-auto-rot');
+                toggleAutoRot.addEventListener('click', () => {
+                    this.autoRotateScene = !this.autoRotateScene;
+                    toggleAutoRot.classList.toggle('active', this.autoRotateScene);
+                });
+
+                // 暂停 / 恢复运转
+                const btnPause = document.getElementById('btn-pause-resume');
+                const pauseIcon = document.getElementById('pause-icon');
+                const pauseText = document.getElementById('pause-text');
+                btnPause.addEventListener('click', () => {
+                    this.isPaused = !this.isPaused;
+                    if (this.isPaused) {
+                        pauseIcon.textContent = '▶️';
+                        pauseText.textContent = '恢复运转';
+                        btnPause.style.borderColor = '#ffb703';
+                        btnPause.style.color = '#ffb703';
+                    } else {
+                        pauseIcon.textContent = '⏸️';
+                        pauseText.textContent = '暂停运转';
+                        btnPause.style.borderColor = 'var(--border-glass)';
+                        btnPause.style.color = 'var(--primary)';
+                    }
+                });
+
+                // 重置全景视角
+                const btnReset = document.getElementById('btn-reset-view');
+                btnReset.addEventListener('click', () => {
+                    this.resetView();
+                });
+
+                // 关闭信息卡片
+                const closeCardBtn = document.getElementById('close-card');
+                closeCardBtn.addEventListener('click', () => {
+                    document.getElementById('planet-card').classList.remove('show');
+                    this.targetFocus = null;
+                    document.querySelectorAll('.nav-planet-btn').forEach(b => b.classList.remove('active'));
+                });
+
+                // 射线检测：直接在 3D 场景中点击行星
+                const raycaster = new THREE.Raycaster();
+                const mouse = new THREE.Vector2();
+
+                window.addEventListener('pointerdown', (e) => {
+                    // 如果点击在 UI 面板上则忽略
+                    if (e.target.closest('.glass-panel') || e.target.closest('.audio-btn') || e.target.closest('.planet-label')) {
+                        return;
+                    }
+
+                    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+                    raycaster.setFromCamera(mouse, this.camera);
+                    const meshesToIntersect = this.planets.map(p => p.mesh);
+                    const intersects = raycaster.intersectObjects(meshesToIntersect, false);
+
+                    if (intersects.length > 0) {
+                        const hitMesh = intersects[0].object;
+                        const hitPlanet = this.planets.find(p => p.mesh === hitMesh);
+                        if (hitPlanet) {
+                            this.focusOnPlanet(hitPlanet);
+                        }
+                    }
+                });
+
+                // Web Audio API 沉浸式太空白噪音与和弦合成器
+                this.initAmbientAudio();
+            }
+
+            // 更新天体模型放大缩放比例
+            updatePlanetScales() {
+                this.planets.forEach(p => {
+                    if (p.data.id !== 'sun') {
+                        p.mesh.scale.setScalar(this.planetSizeScale);
+                    }
+                });
+            }
+
+            // 镜头平滑追踪聚焦到指定行星
+            focusOnPlanet(planetObj) {
+                this.targetFocus = planetObj;
+
+                // 弹出并更新信息卡片
+                const card = document.getElementById('planet-card');
+                document.getElementById('card-name-zh').textContent = planetObj.data.nameZh;
+                document.getElementById('card-name-en').textContent = planetObj.data.nameEn;
+                document.getElementById('card-desc').textContent = planetObj.data.desc;
+                document.getElementById('stat-dist').textContent = planetObj.data.stats.dist;
+                document.getElementById('stat-dia').textContent = planetObj.data.stats.dia;
+                document.getElementById('stat-orbit').textContent = planetObj.data.stats.orbit;
+                document.getElementById('stat-rot').textContent = planetObj.data.stats.rot;
+                card.classList.add('show');
+
+                // 联动底部按钮高亮
+                document.querySelectorAll('.nav-planet-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.id === planetObj.data.id);
+                });
+
+                // 根据星球尺寸计算合适的特写镜头距离
+                const r = planetObj.data.radius * this.planetSizeScale;
+                const distanceFactor = planetObj.data.id === 'sun' ? 45 : (r * 4.2 + 8);
+                this.cameraOffset.set(distanceFactor * 0.7, distanceFactor * 0.45, distanceFactor * 0.85);
+            }
+
+            // 回到宏观全景
+            resetView() {
+                this.targetFocus = null;
+                document.getElementById('planet-card').classList.remove('show');
+                document.querySelectorAll('.nav-planet-btn').forEach(b => b.classList.remove('active'));
+
+                // 平滑重置控制器目标
+                const duration = 1000;
+                const startTarget = this.controls.target.clone();
+                const startPos = this.camera.position.clone();
+                const endPos = new THREE.Vector3(0, 180, 320);
+                const startTime = performance.now();
+
+                const tween = (now) => {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const ease = 0.5 - Math.cos(progress * Math.PI) / 2;
+
+                    this.controls.target.lerpVectors(startTarget, new THREE.Vector3(0, 0, 0), ease);
+                    this.camera.position.lerpVectors(startPos, endPos, ease);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(tween);
+                    }
+                };
+                requestAnimationFrame(tween);
+            }
+
+            // 更新 3D 浮动标签的屏幕投影坐标
+            updatePlanetLabels() {
+                if (!this.showLabels) {
+                    this.planets.forEach(p => p.labelElem.style.display = 'none');
+                    return;
+                }
+
+                const tempVec = new THREE.Vector3();
+                const halfW = window.innerWidth / 2;
+                const halfH = window.innerHeight / 2;
+
+                this.planets.forEach(p => {
+                    p.mesh.getWorldPosition(tempVec);
+                    tempVec.project(this.camera);
+
+                    // 判断是否在相机视野前方
+                    if (tempVec.z < 1.0) {
+                        const x = (tempVec.x * halfW) + halfW;
+                        const y = -(tempVec.y * halfH) + halfH;
+                        p.labelElem.style.display = 'block';
+                        p.labelElem.style.left = `${x}px`;
+                        p.labelElem.style.top = `${y}px`;
+                    } else {
+                        p.labelElem.style.display = 'none';
+                    }
+                });
+            }
+
+            // 初始化纯代码合成的深空环境音（无需外部音效文件，完全自主运行）
+            initAmbientAudio() {
+                const audioBtn = document.getElementById('audio-toggle');
+                let audioCtx = null;
+                let isAudioPlaying = false;
+                let masterGain = null;
+
+                const startAudio = () => {
+                    if (!audioCtx) {
+                        const AudioContext = window.AudioContext || window.webkitAudioContext;
+                        audioCtx = new AudioContext();
+
+                        masterGain = audioCtx.createGain();
+                        masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                        masterGain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 3);
+                        masterGain.connect(audioCtx.destination);
+
+                        // 两个低沉谐振振荡器模拟宇宙深空共鸣嗡鸣
+                        const freqs = [55, 110, 164.81]; // A1, A2, E3 和弦
+                        freqs.forEach(f => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+
+                            // LFO 缓动调制音量
+                            const lfo = audioCtx.createOscillator();
+                            const lfoGain = audioCtx.createGain();
+                            lfo.frequency.setValueAtTime(0.08 + Math.random() * 0.05, audioCtx.currentTime);
+                            lfoGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                            lfo.connect(lfoGain);
+                            lfoGain.connect(gain.gain);
+
+                            gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                            osc.connect(gain);
+                            gain.connect(masterGain);
+                            osc.start();
+                            lfo.start();
+                        });
+                    } else if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                    isAudioPlaying = true;
+                    audioBtn.classList.add('playing');
+                };
+
+                const stopAudio = () => {
+                    if (audioCtx && masterGain) {
+                        masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1);
+                        setTimeout(() => {
+                            audioCtx.suspend();
+                        }, 1000);
+                    }
+                    isAudioPlaying = false;
+                    audioBtn.classList.remove('playing');
+                };
+
+                audioBtn.addEventListener('click', () => {
+                    if (!isAudioPlaying) startAudio();
+                    else stopAudio();
+                });
+            }
+
+            /* ==========================================================================
+               5. 核心渲染主循环 (Animation Render Loop)
+               ========================================================================== */
+            animate() {
+                requestAnimationFrame(() => this.animate());
+
+                const deltaSpeed = this.isPaused ? 0 : this.orbitSpeedMultiplier;
+
+                // 1. 天体公转与自转物理驱动
+                this.planets.forEach(p => {
+                    // 自转
+                    p.mesh.rotation.y += p.data.rotationSpeed * (this.isPaused ? 0.2 : 1.0);
+
+                    // 地球云层相对独立自转速度与月球公转
+                    if (p.cloudsMesh) {
+                        p.cloudsMesh.rotation.y += 0.002 * (this.isPaused ? 0.2 : 1.0);
+                    }
+                    if (p.moonOrbitGroup) {
+                        p.moonOrbitGroup.rotation.y += 0.03 * deltaSpeed;
+                    }
+
+                    // 公转运动 (绕原点 0,0,0)
+                    if (p.data.distance > 0 && deltaSpeed > 0) {
+                        p.angle += p.data.orbitSpeed * deltaSpeed * 0.4;
+                        p.mesh.position.x = Math.cos(p.angle) * p.data.distance;
+                        p.mesh.position.z = Math.sin(p.angle) * p.data.distance;
+                    }
+                });
+
+                // 2. 太阳脉动与耀斑动画
+                if (this.sunCorona) {
+                    this.sunCorona.rotation.y += 0.004;
+                    this.sunCorona.rotation.z += 0.002;
+                    const scalePulse = 1.0 + Math.sin(Date.now() * 0.0025) * 0.035;
+                    this.sunCorona.scale.set(scalePulse, scalePulse, scalePulse);
+                }
+
+                // 3. 小行星带慢速公转
+                if (this.asteroidBelt && this.asteroidBelt.visible) {
+                    this.asteroidBelt.rotation.y += 0.001 * deltaSpeed;
+                }
+
+                // 4. 镜头平滑追踪目标行星
+                if (this.targetFocus) {
+                    const targetWorldPos = new THREE.Vector3();
+                    this.targetFocus.mesh.getWorldPosition(targetWorldPos);
+
+                    // 镜头跟随平滑插值
+                    this.controls.target.lerp(targetWorldPos, 0.08);
+
+                    const desiredCamPos = targetWorldPos.clone().add(this.cameraOffset);
+                    this.camera.position.lerp(desiredCamPos, 0.08);
+                } else if (this.autoRotateScene) {
+                    // 全景慢镜头环视
+                    this.scene.rotation.y += 0.0008;
+                }
+
+                // 5. 更新交互控制器与 3D 浮动标签
+                this.controls.update();
+                this.updatePlanetLabels();
+
+                // 6. 渲染
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        // 页面就绪后启动应用
+        window.addEventListener('DOMContentLoaded', () => {
+            new SolarSystemApp();
+        });
+    </script>
+    <script src="../shared/elements-hub.js"></script>
+    <script src="../shared/star-ai-widget.js" data-persona="science_buddy" data-page="solar"></script>
+</body>
+</html>

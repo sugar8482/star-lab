@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="color-scheme" content="light" />
+  <title>星星的汉字实验室 · 写字点亮元素馆 ✍️⚛️</title>
+  <link rel="icon" href="flask.svg" />
+  <link rel="stylesheet" href="style.css?v=g3v4" />
+  <script defer src="vendor/hanzi-writer.min.js"></script>
+  <script defer src="../shared/elements-hub.js?v=dual5"></script>
+  <script defer src="data.js?v=g3v2"></script>
+  <script defer src="writing-pad.js?v=g3v3"></script>
+  <script defer src="app.js?v=g3v4"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到练习</a>
+  <header>
+    <button class="brand" data-go="home">
+      <span class="brand-icon" aria-hidden="true">🧪</span>
+      <span>星星的汉字实验室<small>STAR'S CHARACTER LAB</small></span>
+    </button>
+    <nav aria-label="主导航">
+      <a class="nav-home-link" href="../">← 星星主页</a>
+      <button data-go="home">实验台</button>
+      <button data-go="review">错字本</button>
+      <a class="nav-home-link" href="../elements/" id="navElemLink" style="background:linear-gradient(135deg,#1D253B,#101524);color:#FFE58F;border-color:#3B4A70;">⭐ 元素表</a>
+      <a class="nav-home-link" href="../reactor/" id="navReactorLink" style="background:linear-gradient(135deg,#0B3B2E,#082720);color:#6EE7B7;border-color:#10B981;">⚡ 星光小镇</a>
+      <button data-go="parent">家长台</button>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer>星星的汉字实验室 · 三年级字库 &nbsp;<span>进度只保存在这台设备，不上传手写内容</span></footer>
+  <div id="status" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>星星的奇趣实验室 · Star's Lab ✨🧪</title>
+  <style>
+    :root {
+      --bg-cream: #FFFBF0;
+      --bg-sky: #EDF6FF;
+      --card: #FFFFFF;
+      --ink: #243044;
+      --ink-soft: #63738D;
+      --line: #E3ECF8;
+      --sky: #3B9EFF;
+      --sky-dark: #2079D8;
+      --sky-bg: #EAF5FF;
+      --mint: #2ECC8B;
+      --mint-dark: #1CA36B;
+      --mint-bg: #E7FBF2;
+      --sunny: #FFB830;
+      --sunny-dark: #DF8E00;
+      --sunny-bg: #FFF6DF;
+      --berry: #9B6BFF;
+      --berry-dark: #7847E0;
+      --berry-bg: #F3ECFF;
+      --coral: #FF6B7A;
+      --coral-bg: #FFECEE;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --shadow-card: 0 12px 32px rgba(36, 48, 68, 0.08);
+      --shadow-hover: 0 18px 40px rgba(59, 158, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "Quicksand", "Nunito", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 214, 102, 0.28), transparent 34%),
+        radial-gradient(circle at 88% 14%, rgba(59, 158, 255, 0.22), transparent 36%),
+        radial-gradient(circle at 80% 85%, rgba(155, 107, 255, 0.16), transparent 34%),
+        linear-gradient(165deg, var(--bg-cream) 0%, var(--bg-sky) 100%);
+      overflow-x: hidden;
+    }
+
+    .wrap { max-width: 1020px; margin: 0 auto; padding: calc(22px + env(safe-area-inset-top)) 20px calc(52px + env(safe-area-inset-bottom)); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 56px; height: 56px; border-radius: 20px;
+      background: linear-gradient(135deg, #3B9EFF 0%, #9B6BFF 100%);
+      display: grid; place-items: center; font-size: 30px;
+      box-shadow: 0 10px 24px rgba(59, 158, 255, 0.3); flex-shrink: 0;
+    }
+    .brand-text h1 { margin: 0; font-size: 24px; font-weight: 900; line-height: 1.2; }
+    .brand-text p { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.88); border: 2px solid var(--line);
+      border-radius: 999px; padding: 9px 16px; font-size: 14px; font-weight: 800; color: var(--ink);
+    }
+
+    .labs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 26px; }
+    .lab-card {
+      position: relative; border-radius: var(--radius-xl); padding: 26px;
+      box-shadow: var(--shadow-card); display: flex; flex-direction: column;
+      justify-content: space-between; gap: 18px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lab-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+    .lab-card.english { background: linear-gradient(145deg, #FFFFFF 0%, #F1F8FF 62%, #FFF9E8 100%); border: 2px solid #CFE6FF; }
+    .lab-card.chinese { background: linear-gradient(145deg, #FFFFFF 0%, #EEFCF5 62%, #F4EEFF 100%); border: 2px solid #C6F1DD; }
+
+    .lab-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .lab-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; padding: 5px 12px; border-radius: 999px; }
+    .lab-card.english .lab-tag { background: var(--sky-bg); color: var(--sky-dark); }
+    .lab-card.chinese .lab-tag { background: var(--mint-bg); color: var(--mint-dark); }
+    .lab-card.solar { background: linear-gradient(145deg, #FFFFFF 0%, #F3EEFF 55%, #EAF4FF 100%); border: 2px solid #D3C4FF; }
+    .lab-card.solar .lab-tag { background: var(--berry-bg); color: var(--berry-dark); }
+    .btn-enter.cosmos { background: linear-gradient(180deg, #9B6BFF 0%, #6D42DF 100%); box-shadow: 0 5px 0 #522EB8, 0 10px 20px rgba(109, 66, 223, 0.28); }
+    .lab-card.reactor {
+      background: linear-gradient(155deg, #0D192B 0%, #102A3A 55%, #0C1B2E 100%);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #F0F9FF;
+    }
+    .lab-card.reactor .lab-tag { background: rgba(56, 189, 248, 0.22); color: #BAE6FD; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .lab-card.reactor .lab-desc { color: #B8D4E8; }
+    .lab-card.reactor .chip { background: rgba(255, 255, 255, 0.1); border-color: rgba(125, 211, 252, 0.28); color: #E0F2FE; }
+    .lab-card.reactor .stat-cell { background: rgba(10, 28, 52, 0.65); border-color: rgba(56, 189, 248, 0.34); }
+    .lab-card.reactor .stat-num { color: #7DD3FC; }
+    .lab-card.reactor .stat-label { color: #CBD5E1; }
+    .btn-enter.reactor { background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%); box-shadow: 0 5px 0 #0369A1, 0 10px 22px rgba(2, 132, 199, 0.32); }
+    .lab-card.radio {
+      background: linear-gradient(150deg, #1E1338 0%, #152242 58%, #2B1738 100%);
+      border-color: rgba(255, 126, 182, 0.45);
+      color: #FFF5FB;
+      grid-column: 1 / -1;
+    }
+    .lab-card.radio .lab-tag { background: rgba(255, 126, 182, 0.22); color: #FBCFE8; border: 1px solid rgba(255, 126, 182, 0.48); }
+    .lab-card.radio .lab-desc { color: #D8C7E8; }
+    .lab-card.radio .chip { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 180, 215, 0.28); color: #FCE7F3; }
+    .btn-enter.radio { background: linear-gradient(180deg, #FF7EB6 0%, #E14B8C 100%); box-shadow: 0 5px 0 #9D174D, 0 10px 22px rgba(225, 75, 140, 0.34); }
+    .lab-mascot { font-size: 40px; line-height: 1; filter: drop-shadow(0 6px 10px rgba(36, 48, 68, 0.1)); }
+    .lab-title { margin: 0 0 8px; font-size: 24px; font-weight: 900; line-height: 1.25; }
+    .lab-desc { margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); font-weight: 600; }
+
+    .feature-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .chip { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.9); border: 1.5px solid var(--line); }
+
+    .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .stat-cell { background: rgba(255, 255, 255, 0.85); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: center; }
+    .stat-num { font-size: 22px; font-weight: 900; line-height: 1.1; }
+    .stat-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-top: 3px; }
+
+    .btn-enter {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; color: #FFFFFF; font-size: 16px; font-weight: 800;
+      padding: 13px 20px; border-radius: 16px; transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-enter.blue { background: linear-gradient(180deg, #47A6FF 0%, #2583E6 100%); box-shadow: 0 5px 0 #1B67BA, 0 10px 20px rgba(37, 131, 230, 0.25); }
+    .btn-enter.mint { background: linear-gradient(180deg, #35D492 0%, #1DB375 100%); box-shadow: 0 5px 0 #158C5A, 0 10px 20px rgba(29, 179, 117, 0.25); }
+    .btn-enter.gold { background: linear-gradient(180deg, #FFD666 0%, #FFB020 100%); color: #362000; box-shadow: 0 5px 0 #C87E00, 0 10px 24px rgba(255, 176, 32, 0.35); }
+    .btn-enter:hover { transform: translateY(-2px); }
+    .btn-enter:active { transform: translateY(3px); }
+
+    .pt-hero-banner {
+      background: linear-gradient(145deg, #161E34 0%, #0E1322 65%, #1A1633 100%);
+      border: 2px solid rgba(148, 179, 255, 0.26);
+      border-radius: var(--radius-xl);
+      padding: 24px 26px;
+      color: #F4F7FF;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.22);
+      display: grid;
+      grid-template-columns: 1.25fr auto;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .pt-hero-banner h2 { margin: 6px 0 8px; font-size: 22px; font-weight: 900; }
+    .pt-hero-banner p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: #AEBCE0; font-weight: 600; }
+    .pt-tag {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
+      padding: 4px 12px; border-radius: 999px; background: rgba(167, 139, 250, 0.22);
+      border: 1px solid rgba(196, 181, 253, 0.4); color: #E9D5FF;
+    }
+    .mini-keys-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mini-k {
+      width: 44px; height: 48px; border-radius: 10px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; font-weight: 900; font-size: 14px;
+      color: #FFF; border: 1.5px solid rgba(255,255,255,0.28);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.45), 0 0 14px var(--mk-glow);
+      background: var(--mk-bg);
+    }
+    .mini-k small { font-size: 9px; opacity: 0.88; font-weight: 800; }
+    .mini-k.dim {
+      background: #20283E; color: rgba(175,192,224,0.42); border-color: rgba(255,255,255,0.08);
+      box-shadow: 0 4px 0 #0B0F1A;
+    }
+    .pt-hero-right { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-width: 220px; }
+    .pt-energy-pill {
+      text-align: center; padding: 8px 14px; border-radius: 14px; font-size: 13.5px; font-weight: 800;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #FFE58F;
+    }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 14px; gap: 12px; }
+    .section-head h2 { margin: 0; font-size: 19px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .section-head span { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+
+    .element-card {
+      background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-xl);
+      padding: 22px; box-shadow: var(--shadow-card);
+      display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; margin-bottom: 24px;
+    }
+    .el-tile {
+      width: 92px; height: 92px; border-radius: 22px; color: #FFFFFF;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 10px 12px; box-shadow: 0 10px 22px rgba(120, 71, 224, 0.24); flex-shrink: 0;
+    }
+    .el-num { font-size: 13px; font-weight: 800; opacity: 0.9; }
+    .el-sym { font-size: 32px; font-weight: 900; line-height: 1; text-align: center; }
+    .el-zh { font-size: 13px; font-weight: 800; text-align: center; }
+    .el-info h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .el-badge { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--berry-bg); color: var(--berry-dark); }
+    .el-info p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-soft); font-weight: 600; }
+
+    .btn-soft {
+      border: 2px solid var(--line); background: #FFFFFF; color: var(--ink);
+      font-size: 14px; font-weight: 800; padding: 11px 16px; border-radius: 14px;
+      cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+    }
+    .btn-soft:hover { border-color: var(--berry); color: var(--berry-dark); background: var(--berry-bg); }
+
+    .top-right-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .backup-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FFFFFF; border: 2px solid var(--line); border-radius: 999px;
+      padding: 9px 15px; font-size: 13.5px; font-weight: 800; color: var(--ink);
+      cursor: pointer; font-family: inherit; transition: all 0.15s ease;
+    }
+    .backup-btn:hover { border-color: var(--sky); color: var(--sky-dark); background: var(--sky-bg); }
+
+    .bk-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: none; place-items: center; padding: 18px; z-index: 1000;
+    }
+    .bk-backdrop.open { display: grid; }
+    .bk-modal {
+      width: 100%; max-width: 480px; background: #FFFFFF; border: 2px solid var(--line);
+      border-radius: 26px; padding: 24px 22px 20px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      position: relative;
+    }
+    .bk-close {
+      position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%;
+      border: 1.5px solid var(--line); background: #F8FAFC; color: var(--ink);
+      font-size: 15px; font-weight: 900; cursor: pointer;
+    }
+    .bk-modal h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; }
+    .bk-sub { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-soft); font-weight: 600; line-height: 1.55; }
+    .bk-summary {
+      background: var(--sky-bg); border: 1.5px solid #CFE6FF; border-radius: 14px;
+      padding: 10px 14px; font-size: 13px; font-weight: 800; color: var(--sky-dark); margin-bottom: 14px;
+    }
+    .bk-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .bk-row button, .bk-row label {
+      flex: 1; min-width: 140px; text-align: center; padding: 11px 14px; border-radius: 14px;
+      font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+      border: 2px solid var(--line); background: #FFFFFF; color: var(--ink);
+    }
+    .bk-row .bk-primary {
+      background: linear-gradient(180deg, #47A6FF, #2583E6); color: #FFF; border-color: #6DBBFF;
+      box-shadow: 0 4px 0 #1B67BA;
+    }
+    .bk-row .bk-mint {
+      background: linear-gradient(180deg, #35D492, #1DB375); color: #FFF; border-color: #6EE7B7;
+      box-shadow: 0 4px 0 #158C5A;
+    }
+    .bk-textarea {
+      width: 100%; height: 86px; border-radius: 14px; border: 2px solid var(--line);
+      padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: var(--ink); background: #F8FAFD; resize: none; margin-bottom: 10px;
+    }
+    .bk-msg { min-height: 22px; font-size: 13px; font-weight: 800; margin-top: 6px; text-align: center; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .module-card { background: rgba(255, 255, 255, 0.85); border: 2px dashed #D7E3F4; border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .module-top { display: flex; align-items: center; justify-content: space-between; }
+    .module-icon { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-size: 24px; }
+    .soon-pill { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #F1F5FB; color: var(--ink-soft); }
+    .module-card h3 { margin: 2px 0 0; font-size: 17px; font-weight: 800; }
+    .module-card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); font-weight: 600; }
+
+    footer { margin-top: 38px; text-align: center; font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+
+    @media (max-width: 820px) {
+      .labs-grid { grid-template-columns: 1fr; }
+      .pt-hero-banner { grid-template-columns: 1fr; }
+      .element-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .el-info h3 { justify-content: center; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 460px) {
+      .wrap { padding: calc(14px + env(safe-area-inset-top)) 12px calc(38px + env(safe-area-inset-bottom)); }
+      .brand-badge { width: 46px; height: 46px; font-size: 24px; border-radius: 16px; }
+      .brand-text h1 { font-size: 20px; }
+      .pt-hero-banner { padding: 18px 16px; }
+      .pt-hero-banner h2 { font-size: 19px; }
+      .lab-card { padding: 18px 16px; }
+      .lab-title { font-size: 20px; }
+      .mini-k { width: 38px; height: 42px; font-size: 12.5px; }
+      .bk-modal { padding: 20px 16px 16px; max-height: 88vh; overflow-y: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🌟</div>
+        <div class="brand-text">
+          <h1>星星的奇趣实验室</h1>
+          <p id="greetingText">欢迎回来，小小科学家星星！今天想先探索哪一关？</p>
+        </div>
+      </div>
+      <div class="top-right-group">
+        <button type="button" class="backup-btn" id="openBackupBtn">💾 存档 / 换机</button>
+        <div class="status-pill">
+          <span>⚛️</span>
+          <span id="topLitPill">已点亮 1 / 118 元素</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="pt-hero-banner" aria-label="118元素机械键盘">
+      <div>
+        <span class="pt-tag">⌨️ 全学科统一奖励墙 · 致敬 Gemini 4 周期表</span>
+        <h2>⚛️ 星光元素机械键盘（118 键 · 支持元素升星）</h2>
+        <p>每新学会 1 个英语单词或 1 个汉字 = <b>+1 ⭐ 星星</b>，用来点亮 118 颗元素键并提纯升星（Lv.1～Lv.3）；重复复习熟词熟字赚 <b>⚡ 能量</b>，去核电站给星光小镇持续供电！</p>
+        <div class="mini-keys-row" id="miniKeysPreview"></div>
+      </div>
+      <div class="pt-hero-right">
+        <div class="pt-energy-pill" id="ptBannerStat">已点亮 1 / 118 键</div>
+        <a class="btn-enter gold" href="./elements/">
+          <span>打开 118 元素发光键盘</span>
+          <span>→</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="labs-grid" aria-label="已开放实验室">
+      <article class="lab-card english">
+        <div>
+          <div class="lab-head">
+            <span class="lab-tag">✨ 1 号实验室 · 已开放</span>
+            <span class="lab-mascot">🐱🧪</span>
+          </div>
+          <h2 class="lab-title">喵呜单词实验室<br />三上英语大闯关</h2>
+          <p class="lab-desc">
+            英音 / 美音点读发音，字母积木拼词闯关，错题自动收进实验记录本，轻松拿下三年级上册英语单词！
+          </p>
+          <div class="feature-chips">
+            <span class="chip">🔊 英美点读</span>
+            <span class="chip">🧱 拼词积木</span>
+            <span class="chip">📘 错题复习</span>
+          </div>
+        </div>
+        <div>
+          <div class="mini-stats">
+            <div class="stat-cell">
+              <div class="stat-num" id="statEnMastered">0</div>
+              <div class="stat-label">已掌握单词</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-num" id="statEnStars">0</div>
+              <div class="stat-label">可用小星星 ⭐</div>
+            </div>
+          </div>
+          <a class="btn-enter blue" href="./english/">
+            <span>进入英语实验室</span>
+            <span>→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="lab-card chinese">
+        <div>
+          <div class="lab-head">
+            <span class="lab-tag">✨ 2 号实验室 · 已开放</span>
+            <span class="lab-mascot">✍️⚛️</span>
+          </div>
+          <h2 class="lab-title">星星的汉字实验室<br />写字点亮元素馆</h2>
+          <p class="lab-desc">
+            统编版三年级上册 8 单元完整字库！汉字炼金、词组选字、多音字开关、古诗成语玩游戏赚 ⚡ 发电；看拼音独立默写满 3 遍拿 +1 ⭐ 点亮元素！
+          </p>
+          <div class="feature-chips">
+            <span class="chip">🧪 汉字炼金台</span>
+            <span class="chip">🔎 词组选字赚⚡</span>
+            <span class="chip">✍️ 默写3遍拿⭐</span>
+          </div>
+        </div>
+        <div>
+          <div class="mini-stats">
+            <div class="stat-cell">
+              <div class="stat-num" id="statZhEarned">0</div>
+              <div class="stat-label">已会生字 ⭐</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-num" id="statZhTotal">1/118</div>
+              <div class="stat-label">已点亮元素 ⚛️</div>
+            </div>
+          </div>
+          <a class="btn-enter mint" href="./chinese/">
+            <span>进入汉字实验室</span>
+            <span>→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="lab-card solar">
+        <div>
+          <div class="lab-head">
+            <span class="lab-tag">✨ 3 号实验室 · 宇宙重磅升级</span>
+            <span class="lab-mascot">🚀🌌</span>
+          </div>
+          <h2 class="lab-title">3D 星际宇宙探索舱 · 地球到可观测宇宙</h2>
+          <p class="lab-desc">
+            8 级宇宙无缝缩放！放大贴近地球、国际空间站与月球，缩小一路穿越奥尔特云、银河系人马座 A* 黑洞、本星系群、930 亿光年可观测宇宙，还能坐进火箭座舱开启 3 分钟第一人称星际漫游！
+          </p>
+          <div class="feature-chips">
+            <span class="chip">🌍 8 级宇宙无缝缩放</span>
+            <span class="chip">🚀 3 分钟火箭座舱漫游</span>
+            <span class="chip">🕳️ 银河黑洞引力透镜</span>
+            <span class="chip">🛰️ ISS / 韦伯 / 旅行者号</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-enter cosmos" href="./solar/">
+            <span>启动 3D 星际宇宙探索</span>
+            <span>→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="lab-card reactor">
+        <div>
+          <div class="lab-head">
+            <span class="lab-tag">✨ 4 号实验室 · 全新上线</span>
+            <span class="lab-mascot">☢️🌃</span>
+          </div>
+          <h2 class="lab-title">星星核电站 &amp; 星光小镇</h2>
+          <p class="lab-desc">
+            把点亮和升星后的元素投入核反应堆！每投入 1 颗燃料消耗 1 ⚡ 电量、为星光小镇供电 4 小时；电量耗尽小镇会停电进入黑夜，快靠复习赚 ⚡ 守护全城灯火吧！
+          </p>
+          <div class="feature-chips">
+            <span class="chip">⚡ 1电量=供电4小时</span>
+            <span class="chip">🧬 元素升星功率×2.2</span>
+            <span class="chip">🌃 3D 梦幻夜景与火箭</span>
+            <span class="chip">🌑 真实倒计时停电挑战</span>
+          </div>
+        </div>
+        <div>
+          <div class="mini-stats">
+            <div class="stat-cell">
+              <div class="stat-num" id="statReactorPower">0</div>
+              <div class="stat-label">可用发电能量 ⚡</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-num" id="statTownGrid" style="font-size:17px;">待供电</div>
+              <div class="stat-label">小镇电网状态 🔋</div>
+            </div>
+          </div>
+          <a class="btn-enter reactor" href="./reactor/">
+            <span>启动星星核电站</span>
+            <span>→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="lab-card radio">
+        <div>
+          <div class="lab-head">
+            <span class="lab-tag">✨ 5 号实验室 · AI 语音电台</span>
+            <span class="lab-mascot">📻🐱🧑‍🔬</span>
+          </div>
+          <h2 class="lab-title">星星星际电台 · 小核 &amp; 喵呜实时通话</h2>
+          <p class="lab-desc">
+            平时随时用文字跟同龄化学铁哥们「小核」聊科学脑洞、跟软萌小猫「喵呜」练三上英语口语！背新单词还能自动充能 5 分钟实时语音通话卡，直接打真电话！
+          </p>
+          <div class="feature-chips">
+            <span class="chip">🧑‍🔬 同龄科学玩伴小核</span>
+            <span class="chip">🐱 喵呜英语小猫陪练</span>
+            <span class="chip">📞 5分钟 Live 真语音通话</span>
+            <span class="chip">🔐 专属暗号防盗刷</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-enter radio" href="./radio/">
+            <span>打开星星星际电台</span>
+            <span>→</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-head">
+      <h2>⚛️ 每日元素小彩蛋</h2>
+      <span>点右边按钮随机抽一个元素</span>
+    </div>
+    <section class="element-card" aria-label="每日元素小彩蛋">
+      <div class="el-tile" id="elTile">
+        <div class="el-num" id="elNum">1</div>
+        <div class="el-sym" id="elSym">H</div>
+        <div class="el-zh" id="elZh">氢</div>
+      </div>
+      <div class="el-info">
+        <h3>
+          <span id="elTitle">1 号元素 · 氢 (Hydrogen)</span>
+          <span class="el-badge" id="elCat">宇宙老大</span>
+        </h3>
+        <p id="elFact">宇宙里大约四分之三的普通物质都是氢！太阳每天都在把氢核聚变成氦，才发出了照亮地球的阳光和热量。</p>
+      </div>
+      <button type="button" class="btn-soft" id="nextElBtn">换一个元素 🎲</button>
+    </section>
+
+    <div class="section-head">
+      <h2>🚀 更多实验室（筹备中）</h2>
+      <span>以后新的学习小工具都会挂在这里</span>
+    </div>
+    <section class="grid" aria-label="更多实验室">
+      <article class="module-card">
+        <div class="module-top">
+          <div class="module-icon" style="background:var(--sunny-bg);">🔢</div>
+          <span class="soon-pill">3 号舱 · 筹备中</span>
+        </div>
+        <h3>超级脑力数学站</h3>
+        <p>三位数巧算、趣味应用题和数独闯关，练出闪电一样的口算速度。</p>
+      </article>
+
+      <article class="module-card">
+        <div class="module-top">
+          <div class="module-icon" style="background:var(--coral-bg);">🔭</div>
+          <span class="soon-pill">4 号舱 · 筹备中</span>
+        </div>
+        <h3>奇趣科学小实验</h3>
+        <p>从核聚变到小火箭，每天解锁一个酷酷的物理和化学小秘密。</p>
+      </article>
+    </section>
+
+    <footer>
+      Star's Lab · 专属星星的秘密学习基地 ✨
+    </footer>
+  </div>
+
+  <!-- Backup / Transfer Modal -->
+  <div class="bk-backdrop" id="bkBackdrop">
+    <div class="bk-modal">
+      <button type="button" class="bk-close" id="bkCloseBtn">✕</button>
+      <h3>💾 进度存档 &amp; 换机迁移</h3>
+      <p class="bk-sub">把英语单词、汉字实验室和 118 元素发光键盘的全部进度一键打包，换手机 / iPad 或防清缓存随时恢复！</p>
+      <div class="bk-summary" id="bkSummary">正在读取进度...</div>
+      <div class="bk-row">
+        <button type="button" class="bk-primary" id="bkCopyBtn">📋 复制存档码</button>
+        <button type="button" id="bkDownloadBtn">⬇️ 下载备份文件</button>
+      </div>
+      <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:6px;">🔄 在新设备上恢复进度：</div>
+      <textarea class="bk-textarea" id="bkInput" placeholder="把刚才复制的 STARLAB1:... 存档码粘贴到这里，或点下面导入 .json 备份文件"></textarea>
+      <div class="bk-row" style="margin-bottom:4px;">
+        <label>
+          📂 选备份文件
+          <input type="file" id="bkFileInput" accept=".json,application/json,text/plain" style="display:none;" />
+        </label>
+        <button type="button" class="bk-mint" id="bkImportBtn">✨ 立即恢复进度</button>
+      </div>
+      <div class="bk-msg" id="bkMsg"></div>
+    </div>
+  </div>
+
+  <script src="./shared/elements-hub.js?v=dual4"></script>
+  <script>
+    (function () {
+      const hour = new Date().getHours();
+      const greetingEl = document.getElementById("greetingText");
+      if (hour < 11) greetingEl.textContent = "早上好，小小科学家星星！来给大脑充点能量吧 ☀️";
+      else if (hour < 14) greetingEl.textContent = "中午好，星星！吃饱饭来闯两关吧 🍱";
+      else if (hour < 18) greetingEl.textContent = "下午好，星星！实验室已就绪，随时可以开冲 ⚡";
+      else greetingEl.textContent = "晚上好，星星！点亮几颗小星星和化学元素再收工吧 🌙";
+
+      function refreshHomeStats() {
+        if (!window.StarElementsHub) return;
+        const HUB = window.StarElementsHub;
+        const sum = HUB.getSummary();
+        document.getElementById("statEnMastered").textContent = String(sum.src.enMastered);
+        document.getElementById("statEnStars").textContent = String(sum.availableStars);
+        document.getElementById("statZhEarned").textContent = String(sum.src.zhStars);
+        document.getElementById("statZhTotal").textContent = `${sum.litCount}/118`;
+        const pwrEl = document.getElementById("statReactorPower");
+        if (pwrEl) pwrEl.textContent = String(sum.availablePower);
+        const gridEl = document.getElementById("statTownGrid");
+        if (gridEl) {
+          gridEl.textContent = sum.grid.isPowered
+            ? HUB.formatRemainTime(sum.grid.remainMs)
+            : (sum.grid.isBlackout ? "🌑 已停电" : "待送电");
+        }
+        document.getElementById("topLitPill").textContent =
+          `⭐ ${sum.availableStars} · ⚡ ${sum.availablePower} · 已亮 ${sum.litCount}/118`;
+        document.getElementById("ptBannerStat").textContent =
+          sum.availableStars > 0
+            ? `⭐ 可用 ${sum.availableStars} 颗星星！（已亮 ${sum.litCount}/118 键）`
+            : `已点亮 ${sum.litCount} / 118 键 · 新会1词/1字=+1⭐`;
+
+        const sample = [
+          { z: 1, sym: "H", zh: "氢", bg: "linear-gradient(180deg,#6FA8FF,#3B78F0)", glow: "rgba(96,165,250,0.45)" },
+          { z: 2, sym: "He", zh: "氦", bg: "linear-gradient(180deg,#B99BFF,#835BF2)", glow: "rgba(167,139,250,0.48)" },
+          { z: 6, sym: "C", zh: "碳", bg: "linear-gradient(180deg,#6FA8FF,#3B78F0)", glow: "rgba(96,165,250,0.45)" },
+          { z: 10, sym: "Ne", zh: "氖", bg: "linear-gradient(180deg,#B99BFF,#835BF2)", glow: "rgba(167,139,250,0.48)" },
+          { z: 18, sym: "Ar", zh: "氩", bg: "linear-gradient(180deg,#B99BFF,#835BF2)", glow: "rgba(167,139,250,0.48)" },
+          { z: 79, sym: "Au", zh: "金", bg: "linear-gradient(180deg,#FFCA4B,#EB9A0C)", glow: "rgba(255,184,48,0.45)" },
+          { z: 92, sym: "U", zh: "铀", bg: "linear-gradient(180deg,#4CE6A8,#17B877)", glow: "rgba(52,211,153,0.48)" }
+        ];
+        const litSet = new Set(sum.hub.lit);
+        document.getElementById("miniKeysPreview").innerHTML = sample.map(k => {
+          const isLit = litSet.has(k.z);
+          return `<div class="mini-k ${isLit ? "" : "dim"}" style="--mk-bg:${k.bg};--mk-glow:${k.glow}"><span>${k.sym}</span><small>${isLit ? k.zh : k.z}</small></div>`;
+        }).join("");
+        const bkSum = document.getElementById("bkSummary");
+        if (bkSum) {
+          bkSum.textContent = `当前存档：英语 ${sum.src.enMastered} 词 · 汉字 ${sum.src.zhStars} 字 · 可用 ⭐${sum.availableStars} / ⚡${sum.availablePower} · 元素已亮 ${sum.litCount}/118`;
+        }
+      }
+      refreshHomeStats();
+      setInterval(refreshHomeStats, 15000);
+      window.addEventListener("pageshow", refreshHomeStats);
+      window.addEventListener("storage", refreshHomeStats);
+
+      // Backup / Restore Modal Logic
+      const bkBackdrop = document.getElementById("bkBackdrop");
+      const bkMsg = document.getElementById("bkMsg");
+      const bkInput = document.getElementById("bkInput");
+
+      function showBkMsg(text, ok = true) {
+        bkMsg.style.color = ok ? "#189A62" : "#DF4656";
+        bkMsg.textContent = text;
+      }
+
+      document.getElementById("openBackupBtn").addEventListener("click", () => {
+        refreshHomeStats();
+        bkMsg.textContent = "";
+        bkBackdrop.classList.add("open");
+      });
+      document.getElementById("bkCloseBtn").addEventListener("click", () => bkBackdrop.classList.remove("open"));
+      bkBackdrop.addEventListener("click", e => { if (e.target === bkBackdrop) bkBackdrop.classList.remove("open"); });
+
+      document.getElementById("bkCopyBtn").addEventListener("click", async () => {
+        try {
+          const { code } = window.StarElementsHub.exportAllProgress();
+          bkInput.value = code;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(code);
+          } else {
+            bkInput.select();
+            document.execCommand("copy");
+          }
+          showBkMsg("✅ 已复制全部进度存档码！发到微信/备忘录，换设备粘贴即可恢复～", true);
+        } catch (err) {
+          bkInput.select();
+          showBkMsg("⚠️ 已生成到下方输入框，全选手动复制即可！", true);
+        }
+      });
+
+      document.getElementById("bkDownloadBtn").addEventListener("click", () => {
+        const { jsonStr } = window.StarElementsHub.exportAllProgress();
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const day = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `stars-lab-backup-${day}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showBkMsg("✅ 已下载备份文件 stars-lab-backup-" + day + ".json！", true);
+      });
+
+      document.getElementById("bkFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          bkInput.value = String(reader.result || "");
+          showBkMsg("📂 已读取备份文件，点右边「立即恢复进度」生效！", true);
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("bkImportBtn").addEventListener("click", () => {
+        try {
+          const sum = window.StarElementsHub.importAllProgress(bkInput.value);
+          refreshHomeStats();
+          showBkMsg(`🎉 恢复成功！已同步可用 ⭐${sum.availableStars}、发电能量 ⚡${sum.availablePower} 与 ${sum.litCount}/118 颗元素键！`, true);
+        } catch (err) {
+          showBkMsg("❌ " + (err && err.message ? err.message : "存档格式无效"), false);
+        }
+      });
+
+      const ELEMENTS = [
+        { num: 1, sym: "H", zh: "氢", en: "Hydrogen", cat: "宇宙老大", color: "linear-gradient(135deg,#3B9EFF,#2079D8)", fact: "宇宙里大约四分之三的普通物质都是氢！太阳每天都在把氢核聚变成氦，才发出了照亮地球的阳光和热量。" },
+        { num: 2, sym: "He", zh: "氦", en: "Helium", cat: "稀有气体", color: "linear-gradient(135deg,#9B6BFF,#7847E0)", fact: "氦气比空气轻，而且超级稳重、绝不燃烧，所以游乐园里飘在空中的气球最喜欢用它来充气！" },
+        { num: 6, sym: "C", zh: "碳", en: "Carbon", cat: "生命积木", color: "linear-gradient(135deg,#475569,#1E293B)", fact: "铅笔芯里的石墨和亮晶晶的钻石，其实全都是由同一种元素——碳原子——按不同方式排列出来的！" },
+        { num: 8, sym: "O", zh: "氧", en: "Oxygen", cat: "呼吸伙伴", color: "linear-gradient(135deg,#2ECC8B,#1CA36B)", fact: "地球大气里大约有五分之一是氧气，而且液态氧在极低温度下会变成超级梦幻的淡蓝色！" },
+        { num: 11, sym: "Na", zh: "钠", en: "Sodium", cat: "活泼金属", color: "linear-gradient(135deg,#FF8759,#E85D2A)", fact: "金属钠软得像奶酪一样能用小刀切开，一碰到水就会滋滋冒烟在水面上跳舞；不过和氯手拉手后，就变成了咱们每天吃的食盐！" },
+        { num: 26, sym: "Fe", zh: "铁", en: "Iron", cat: "钢铁英雄", color: "linear-gradient(135deg,#F59E0B,#D97706)", fact: "不仅高楼和大桥离不开铁，我们血液里负责运送氧气的血红蛋白也靠铁原子帮忙，这就是血液呈红色的原因！" },
+        { num: 79, sym: "Au", zh: "金", en: "Gold", cat: "星辰宝藏", color: "linear-gradient(135deg,#FFB830,#DF8E00)", fact: "黄金非常柔软，1 克黄金能拉出两三公里长的极细金丝！科学家发现，地球上的黄金大多诞生于中子星碰撞的超级大爆炸。" },
+        { num: 92, sym: "U", zh: "铀", en: "Uranium", cat: "核能巨人", color: "linear-gradient(135deg,#10B981,#047857)", fact: "铀是自然界里最重的天然元素之一，铀-235 发生核裂变时释放的能量惊人，1 公斤铀产生的能量相当于几千吨煤！" }
+      ];
+
+      let elIdx = new Date().getDate() % ELEMENTS.length;
+      function renderEl(idx) {
+        const item = ELEMENTS[idx];
+        document.getElementById("elNum").textContent = String(item.num);
+        document.getElementById("elSym").textContent = item.sym;
+        document.getElementById("elZh").textContent = item.zh;
+        document.getElementById("elTile").style.background = item.color;
+        document.getElementById("elTitle").textContent = `${item.num} 号元素 · ${item.zh} (${item.en})`;
+        document.getElementById("elCat").textContent = item.cat;
+        document.getElementById("elFact").textContent = item.fact;
+      }
+      renderEl(elIdx);
+      document.getElementById("nextElBtn").addEventListener("click", function () {
+        elIdx = (elIdx + 1) % ELEMENTS.length;
+        renderEl(elIdx);
+      });
+    })();
+  </script>
+</body>
+</html>
