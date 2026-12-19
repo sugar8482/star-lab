@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>Meow Spelling & Phonics Lab · Star Lab</title>
+  <style>
+    :root {
+      --bg: linear-gradient(160deg, #fff6fb 0%, #f1f6ff 55%, #eefdf7 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --ink: #1e2444;
+      --soft: #5c668a;
+      --accent: #ff5ca8;
+      --accent2: #6366f1;
+      --mint: #10b981;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Nunito", sans-serif;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
+      background: #fff; border: 1.5px solid #e2e8f0; color: var(--ink); text-decoration: none;
+      font-weight: 800; font-size: 13px; box-shadow: 0 4px 12px rgba(30,36,68,.06);
+    }
+    .wallet { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 800; background: #fff; border: 1.5px solid #e2e8f0;
+      box-shadow: 0 3px 10px rgba(30,36,68,.05);
+    }
+    .pill.star { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .pill.pwr { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+    .pill.link { text-decoration: none; color: #4f46e5; border-color: #c7d2fe; background: #eef2ff; }
+
+    .hero {
+      background: var(--card); border: 1.5px solid rgba(255,255,255,.9); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: 0 12px 30px rgba(99,102,241,.08); margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .hero h1 { margin: 0; font-size: 19px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .hero p { margin: 3px 0 0; font-size: 12.5px; color: var(--soft); font-weight: 600; }
+    .accent-toggle {
+      display: inline-flex; background: #f1f5f9; border-radius: 999px; padding: 3px; gap: 3px;
+    }
+    .accent-toggle button {
+      border: 0; background: transparent; padding: 5px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; color: var(--soft); cursor: pointer; font-family: inherit;
+    }
+    .accent-toggle button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .tab {
+      border: 1.5px solid #e2e8f0; background: rgba(255,255,255,.85); border-radius: 16px;
+      padding: 9px 6px; font-family: inherit; font-weight: 800; font-size: 12.5px; color: var(--soft);
+      cursor: pointer; text-align: center; transition: .15s;
+    }
+    .tab small { display: block; font-size: 10.5px; font-weight: 700; opacity: .82; margin-top: 2px; }
+    .tab.on {
+      background: linear-gradient(135deg, #ff5ca8, #8b5cf6); color: #fff; border-color: transparent;
+      box-shadow: 0 8px 20px rgba(139,92,246,.28);
+    }
+
+    .units-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .unit-chip {
+      flex: 0 0 auto; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800; color: var(--soft); cursor: pointer;
+      font-family: inherit;
+    }
+    .unit-chip.on { background: #eef2ff; border-color: #6366f1; color: #4338ca; }
+
+    .stage {
+      background: var(--card); border-radius: 26px; padding: 18px 16px 16px;
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 14px 38px rgba(30,36,68,.08);
+    }
+    .stage-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 800; color: var(--soft); margin-bottom: 10px;
+    }
+    .dots { display: inline-flex; gap: 5px; align-items: center; }
+    .dot {
+      width: 11px; height: 11px; border-radius: 50%; background: #e2e8f0; transition: .2s;
+    }
+    .dot.on { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,.6); }
+
+    .clue-box {
+      text-align: center; padding: 14px 12px; border-radius: 18px;
+      background: linear-gradient(160deg, #f8fafc, #f5f3ff); border: 1.5px solid #e0e7ff;
+      margin-bottom: 14px;
+    }
+    .clue-emoji { font-size: 42px; line-height: 1.1; }
+    .clue-def { font-size: 16px; font-weight: 800; color: var(--ink); margin-top: 6px; line-height: 1.4; }
+    .clue-sent { font-size: 13px; color: var(--soft); font-weight: 600; margin-top: 5px; font-style: italic; }
+    .audio-row { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-sm {
+      border: 1.5px solid #c7d2fe; background: #fff; color: #4338ca; border-radius: 999px;
+      padding: 6px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+      transition: transform .12s;
+    }
+    .btn-sm:active { transform: scale(.95); }
+    .btn-sm.hint { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+    .btn-sm.skip { border-color: #e2e8f0; color: var(--soft); }
+
+    .slots {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 12px;
+      min-height: 48px;
+    }
+    .slot {
+      width: 36px; height: 44px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff;
+      display: grid; place-items: center; font-size: 22px; font-weight: 900; color: var(--ink);
+      transition: .15s;
+    }
+    .slot.filled { border-color: #6366f1; background: #eef2ff; color: #312e81; }
+    .slot.hinted { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+    .slot.ok { border-color: #10b981; background: #d1fae5; color: #065f46; }
+    .slot.bad { border-color: #ef4444; background: #fee2e2; color: #991b1b; animation: shake .28s; }
+    @keyframes shake { 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+    .feedback {
+      text-align: center; min-height: 24px; font-size: 13.5px; font-weight: 800; margin-bottom: 10px;
+    }
+    .feedback.ok { color: #059669; }
+    .feedback.bad { color: #dc2626; }
+    .feedback.info { color: #6366f1; }
+
+    .kbd { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .krow { display: flex; gap: 4px; justify-content: center; width: 100%; }
+    .key {
+      flex: 1; max-width: 44px; height: 44px; border-radius: 11px; border: 0;
+      background: #fff; color: var(--ink); font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1, 0 4px 10px rgba(15,23,42,.08); font-family: inherit;
+      transition: transform .08s;
+    }
+    .key:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+    .key.wide { flex: 1.6; max-width: 78px; font-size: 13px; background: #f1f5f9; }
+    .key.go { flex: 1.8; max-width: 96px; font-size: 13px; background: linear-gradient(135deg,#10b981,#059669); color:#fff; box-shadow: 0 3px 0 #047857; }
+
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .choice {
+      border: 2px solid #e2e8f0; background: #fff; border-radius: 16px; padding: 14px 12px;
+      font-size: 17px; font-weight: 900; color: var(--ink); cursor: pointer; font-family: inherit;
+      transition: .15s; text-align: center;
+    }
+    .choice:hover { border-color: #818cf8; background: #f5f3ff; }
+    .choice.ok { border-color: #10b981; background: #d1fae5; color: #065f46; }
+    .choice.bad { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+
+    .phonics-word {
+      font-size: 32px; font-weight: 900; letter-spacing: 3px; color: #312e81; margin: 10px 0 4px;
+    }
+    .phonics-blank {
+      display: inline-block; min-width: 48px; padding: 0 8px; border-bottom: 4px solid #ff5ca8;
+      color: #ff5ca8; margin: 0 2px;
+    }
+
+    @media (max-width: 520px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .slot { width: 30px; height: 39px; font-size: 18px; border-radius: 9px; }
+      .key { height: 42px; font-size: 15px; border-radius: 9px; }
+      .clue-emoji { font-size: 34px; }
+      .clue-def { font-size: 14.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="../">← Star Lab Home</a>
+      <div class="wallet">
+        <span class="pill star" id="starPill">⭐ 0 Stars</span>
+        <span class="pill pwr" id="pwrPill">⚡ 0 Power</span>
+        <a class="pill link" href="../elements/">⚛️ Elements</a>
+        <a class="pill link" href="../reactor/">☢️ Town</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div>
+        <h1>🐱 Meow Spelling &amp; Phonics Lab</h1>
+        <p>Master a new word (3× clean spells) = <b>+1 ⭐ Star</b> · Review or play mini-games = <b>+1 ⚡ Power</b>!</p>
+      </div>
+      <div class="accent-toggle" aria-label="Accent">
+        <button type="button" id="accUS" class="on">🇺🇸 US</button>
+        <button type="button" id="accUK">🇬🇧 UK</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab on" data-mode="bee">🐝 Spelling Bee<small>New Words → +1 ⭐</small></button>
+      <button type="button" class="tab" data-mode="review">⚡ Review Sprint<small>3 Words → +1 ⚡</small></button>
+      <button type="button" class="tab" data-mode="detective">🎯 Word Detective<small>5 Hits → +1 ⚡</small></button>
+      <button type="button" class="tab" data-mode="phonics">🧩 Phonics Builder<small>5 Hits → +1 ⚡</small></button>
+    </div>
+
+    <div class="units-row" id="unitsRow"></div>
+
+    <main class="stage" id="stage"></main>
+  </div>
+
+  <script src="../shared/elements-hub.js?v=en1"></script>
+  <script>
+  (function () {
+    "use strict";
+    const STORE_KEY = "star_en_spelling_v1";
+
+    const UNITS = [
+      { id: "science", name: "⚛️ Chemistry & Science", words: [
+        { w:"atom", e:"⚛️", d:"The tiny building block that makes up all matter.", s:"Every single drop of water is packed with billions of ___s.", p:"at" },
+        { w:"proton", e:"➕", d:"A positively charged particle inside an atom's center.", s:"Hydrogen has just one ___ in its nucleus.", p:"pro" },
+        { w:"neutron", e:"⚪", d:"A particle with no electric charge inside the nucleus.", s:"Boron control rods soak up extra ___s inside a reactor.", p:"eu" },
+        { w:"electron", e:"⚡", d:"A tiny negatively charged particle zipping around the nucleus.", s:"Each ___ zooms around the atom in an energy shell.", p:"ec" },
+        { w:"element", e:"🧪", d:"A pure substance made of only one kind of atom.", s:"Gold is a shiny metallic ___ on the periodic table.", p:"el" },
+        { w:"nucleus", e:"🎯", d:"The super dense center core of an atom.", s:"Almost all of an atom's weight is packed into its ___.", p:"nu" },
+        { w:"fusion", e:"☀️", d:"Joining light atoms together to release huge energy.", s:"The Sun shines brightly because of nuclear ___.", p:"sion" },
+        { w:"fission", e:"☢️", d:"Splitting a heavy atom apart to generate power.", s:"Uranium ___ heats water to spin giant power turbines.", p:"ssion" },
+        { w:"plasma", e:"🟣", d:"Super-hot glowing gas made of charged particles.", s:"Lightning bolts and stars are made of glowing ___.", p:"pl" },
+        { w:"crystal", e:"💎", d:"A solid whose atoms line up in a sparkling geometric pattern.", s:"Snowflakes and diamonds are both natural ___s.", p:"cr" },
+        { w:"magnet", e:"🧲", d:"An object that pulls iron and steel toward itself.", s:"Liquid oxygen is so cool it can stick to a strong ___!", p:"gn" },
+        { w:"energy", e:"🔋", d:"The power that makes things move, glow, or heat up.", s:"Reviewing words earns electrical ___ for Starlight Town.", p:"gy" },
+        { w:"reactor", e:"🏭", d:"A special chamber where controlled nuclear energy is made.", s:"Chief Star keeps the ___ cool with Boron control rods.", p:"ea" },
+        { w:"oxygen", e:"🫧", d:"The invisible gas in air that we need to breathe.", s:"Trees release fresh ___ for animals and people.", p:"xy" },
+        { w:"helium", e:"🎈", d:"A super-light noble gas that makes balloons float.", s:"Party balloons rise into the clouds because of ___.", p:"he" },
+        { w:"carbon", e:"✏️", d:"The element that forms both pencil lead and diamonds.", s:"All living things on Earth contain ___ atoms.", p:"ar" },
+        { w:"copper", e:"🔌", d:"A reddish metal that carries electricity and burns green.", s:"Most power cables in our homes are made of ___.", p:"pp" },
+        { w:"uranium", e:"☢️", d:"A heavy radioactive metal used as nuclear fuel.", s:"Element 92 is ___, a legendary fission fuel.", p:"ur" },
+        { w:"molecule", e:"🧬", d:"Two or more atoms bonded together as a team.", s:"A water ___ has two hydrogen atoms and one oxygen atom.", p:"qu" },
+        { w:"circuit", e:"💡", d:"A complete loop path that electricity flows around.", s:"Closing the switch completes the electric ___.", p:"ui" }
+      ]},
+      { id: "space", name: "🚀 Space & Cosmos", words: [
+        { w:"galaxy", e:"🌌", d:"A giant spinning island of billions of stars.", s:"Our Milky Way ___ is 100,000 light-years wide.", p:"al" },
+        { w:"planet", e:"🪐", d:"A large round world orbiting around a star.", s:"Saturn is a gas giant ___ with icy rings.", p:"pl" },
+        { w:"rocket", e:"🚀", d:"A powerful spacecraft that blasts off into space.", s:"The ___ launched with a thunderous orange flame.", p:"ck" },
+        { w:"gravity", e:"🍎", d:"The invisible pull that keeps planets in orbit and feet on the ground.", s:"The Moon's ___ is weaker, so astronauts bounce high!", p:"gr" },
+        { w:"nebula", e:"☁️", d:"A huge colorful cloud of gas and dust where stars are born.", s:"The Webb telescope photographed a glowing star ___.", p:"ne" },
+        { w:"eclipse", e:"🌑", d:"When one space body moves into the shadow of another.", s:"During a solar ___, the Moon blocks the Sun.", p:"cl" },
+        { w:"asteroid", e:"☄️", d:"A rocky mini-world orbiting between Mars and Jupiter.", s:"Space probes have landed on a distant rocky ___.", p:"oi" },
+        { w:"comet", e:"🌠", d:"An icy space visitor that grows a bright tail near the Sun.", s:"Halley's ___ returns to our sky every 76 years.", p:"co" },
+        { w:"orbit", e:"🛸", d:"The curved path a planet or moon follows in space.", s:"Earth takes 365 days to finish one ___ around the Sun.", p:"or" },
+        { w:"meteor", e:"✨", d:"A bright streak of light when space dust burns in the sky.", s:"We made a wish as a ___ flashed across the night.", p:"eo" },
+        { w:"astronaut", e:"👨‍🚀", d:"A trained explorer who travels and works in space.", s:"Every ___ on the space station sees 16 sunrises a day.", p:"au" },
+        { w:"telescope", e:"🔭", d:"An instrument that lets us see faraway stars and galaxies.", s:"Through the ___, Jupiter's moons looked like tiny pearls.", p:"sc" },
+        { w:"satellite", e:"🛰️", d:"An object or machine that circles around a planet.", s:"A weather ___ sends storm pictures down to Earth.", p:"ll" },
+        { w:"universe", e:"♾️", d:"Everything that exists—all space, time, stars, and galaxies.", s:"The observable ___ stretches 93 billion light-years across.", p:"ve" },
+        { w:"horizon", e:"🌅", d:"The line where Earth or a planet seems to meet the sky.", s:"The golden sun slowly rose above the eastern ___.", p:"zo" },
+        { w:"crater", e:"🌕", d:"A bowl-shaped pit left behind by a space rock impact.", s:"The Moon is covered in thousands of ancient ___s.", p:"cr" },
+        { w:"cosmos", e:"🌠", d:"Another grand name for the ordered universe.", s:"Let's zoom out from Earth to explore the whole ___!", p:"sm" },
+        { w:"quasar", e:"💫", d:"An ultra-bright galactic core powered by a giant black hole.", s:"A distant ___ can outshine an entire galaxy of stars.", p:"qu" },
+        { w:"solar", e:"☀️", d:"Having to do with the Sun.", s:"Our ___ system has eight planets and five dwarf planets.", p:"ar" },
+        { w:"lunar", e:"🌙", d:"Having to do with the Moon.", s:"Engineers are building a new ___ rover for Moon missions.", p:"ar" }
+      ]},
+      { id: "sight", name: "🌟 Everyday Sight Words", words: [
+        { w:"because", e:"💡", d:"For the reason that.", s:"The town stayed bright ___ we earned extra power.", p:"au" },
+        { w:"friend", e:"🤝", d:"Someone you like, trust, and enjoy spending time with.", s:"My best ___ helped me build a paper rocket.", p:"ie" },
+        { w:"enough", e:"✅", d:"As much as you need.", s:"We collected ___ stars to unlock Titanium!", p:"ough" },
+        { w:"thought", e:"💭", d:"An idea in your mind; past tense of think.", s:"She ___ of a super clever way to solve the puzzle.", p:"ough" },
+        { w:"through", e:"🚪", d:"Moving in one side and out the other.", s:"The maglev train zoomed ___ the glowing tunnel.", p:"ough" },
+        { w:"people", e:"👥", d:"Human beings; more than one person.", s:"All the ___ in Starlight Town cheered at the fireworks.", p:"eo" },
+        { w:"always", e:"🔄", d:"At all times; every single time.", s:"Remember to ___ check the reactor temperature!", p:"ay" },
+        { w:"around", e:"⭕", d:"On every side or in a circle.", s:"The Moon travels ___ Earth once every 27 days.", p:"ou" },
+        { w:"before", e:"⏪", d:"Earlier than a certain time.", s:"Check the countdown clock ___ launching the rocket.", p:"ore" },
+        { w:"different", e:"🎨", d:"Not the same as another.", s:"Each chemical element glows a ___ flame color.", p:"ff" },
+        { w:"together", e:"🧩", d:"With each other as a team.", s:"Sodium and Chlorine join ___ to make table salt.", p:"th" },
+        { w:"should", e:"👉", d:"Used to say what is a smart or right thing to do.", s:"You ___ drop a Boron rod when the core gets hot.", p:"oul" },
+        { w:"laugh", e:"😄", d:"To make happy chuckling sounds when something is funny.", s:"The silly robo-dog made everyone ___ out loud.", p:"gh" },
+        { w:"answer", e:"📝", d:"A reply to a question or solution to a puzzle.", s:"Take a deep breath and type your best ___.", p:"sw" },
+        { w:"listen", e:"👂", d:"To pay close attention to a sound.", s:"Click the speaker button and ___ carefully to the word.", p:"st" },
+        { w:"minute", e:"⏱️", d:"Sixty seconds of time.", s:"The rocket tour lasts about three ___s.", p:"in" },
+        { w:"question", e:"❓", d:"Something you ask to learn more.", s:"Great scientists always ask a curious ___.", p:"qu" },
+        { w:"science", e:"🔬", d:"Discovering how nature and the universe work.", s:"Chemistry is my favorite branch of ___!", p:"sc" },
+        { w:"special", e:"✨", d:"Unusual, important, or better than ordinary.", s:"Gold and Uranium are ___ rare elements.", p:"ci" },
+        { w:"believe", e:"🌈", d:"To trust that something is true or possible.", s:"I ___ you can spell every word on this list!", p:"ie" }
+      ]},
+      { id: "nature", name: "🐾 Animals & Nature", words: [
+        { w:"dolphin", e:"🐬", d:"A smart ocean mammal that clicks and leaps over waves.", s:"The playful ___ jumped cleanly through the hoop.", p:"ph" },
+        { w:"penguin", e:"🐧", d:"A tuxedo-feathered bird that swims instead of flying.", s:"An emperor ___ waddled across the Antarctic ice.", p:"gu" },
+        { w:"octopus", e:"🐙", d:"A clever sea creature with eight arms and three hearts.", s:"The ___ changed color to hide beside the coral.", p:"ct" },
+        { w:"elephant", e:"🐘", d:"The largest land animal, with a long trunk and big ears.", s:"The baby ___ splashed cool water with its trunk.", p:"ph" },
+        { w:"giraffe", e:"🦒", d:"The tallest land animal, with a super long spotted neck.", s:"A ___ can munch leaves from the very top of a tree.", p:"ff" },
+        { w:"cheetah", e:"🐆", d:"The fastest running land animal in the world.", s:"A ___ can sprint faster than a highway car!", p:"ee" },
+        { w:"butterfly", e:"🦋", d:"An insect with brightly painted wings.", s:"A monarch ___ landed softly on the purple flower.", p:"tt" },
+        { w:"squirrel", e:"🐿️", d:"A bushy-tailed climber that hides acorns for winter.", s:"The ___ scampered up the oak tree with a nut.", p:"qu" },
+        { w:"volcano", e:"🌋", d:"A mountain that can erupt with glowing melted rock.", s:"Mars has the tallest ___ in the entire solar system.", p:"ca" },
+        { w:"glacier", e:"🧊", d:"A giant slow-moving river of ancient ice.", s:"A blue ___ slowly carved its way down the valley.", p:"ci" },
+        { w:"rainbow", e:"🌈", d:"A colorful arch of light after rain meets sunshine.", s:"A double ___ stretched across the sky after the storm.", p:"ai" },
+        { w:"thunder", e:"⛈️", d:"The booming rumble you hear after a lightning flash.", s:"Loud ___ rolled across the clouds.", p:"th" },
+        { w:"canyon", e:"🏜️", d:"A deep, steep-walled valley carved by a river.", s:"Our voices echoed back across the giant red ___.", p:"ny" },
+        { w:"forest", e:"🌲", d:"A large area packed with tall trees and wildlife.", s:"Fireflies twinkled between the pines in the ___.", p:"or" },
+        { w:"feather", e:"🪶", d:"The light, soft covering that helps birds fly.", s:"A bright blue ___ floated gently to the grass.", p:"ea" },
+        { w:"meadow", e:"🌼", d:"A sunny open field filled with grass and wildflowers.", s:"Bumblebees buzzed happily over the spring ___.", p:"ea" },
+        { w:"blossom", e:"🌸", d:"A blooming flower on a tree or bush.", s:"Pink cherry ___s drifted in the breeze.", p:"ss" },
+        { w:"reptile", e:"🦎", d:"A cold-blooded scaly animal like a lizard or turtle.", s:"A green gecko is a nimble little ___.", p:"pt" },
+        { w:"habitat", e:"🌿", d:"The natural home where a plant or animal lives.", s:"Coral reefs are a colorful ___ for ocean fish.", p:"ab" },
+        { w:"crystal", e:"❄️", d:"A sparkling solid with flat, neat faces.", s:"Every snowflake is a tiny six-sided ice ___.", p:"st" }
+      ]},
+      { id: "silent", name: "🤫 Tricky Silent Letters", words: [
+        { w:"knight", e:"🛡️", d:"A brave armored warrior from medieval stories.", s:"The silver ___ guarded the castle bridge.", p:"kn" },
+        { w:"island", e:"🏝️", d:"A piece of land completely surrounded by water.", s:"The nuclear plant sits on its own sunny ___.", p:"sl" },
+        { w:"castle", e:"🏰", d:"A grand stone fortress with tall towers.", s:"A flag fluttered from the highest tower of the ___.", p:"st" },
+        { w:"thumb", e:"👍", d:"The short, thick finger on the side of your hand.", s:"Give a big ___s-up when you master a tricky word!", p:"mb" },
+        { w:"climb", e:"🧗", d:"To go up using your hands and feet.", s:"We love to ___ the lookout hill to watch stars.", p:"mb" },
+        { w:"ghost", e:"👻", d:"A spooky glowing spirit from Halloween tales.", s:"Radium glows a pale ___ blue in the dark.", p:"gh" },
+        { w:"honest", e:"💎", d:"Always telling the truth and playing fair.", s:"An ___ scientist writes down every real result.", p:"ho" },
+        { w:"autumn", e:"🍂", d:"The crisp fall season when leaves turn gold and red.", s:"In ___, squirrels gather crunchy acorns.", p:"mn" },
+        { w:"whistle", e:"😙", d:"A clear musical sound made by blowing air.", s:"Conductor Bolt blew his ___ before the train left.", p:"wh" },
+        { w:"knock", e:"🚪", d:"To tap on a door to say hello.", s:"Did someone ___ on the laboratory door?", p:"kn" },
+        { w:"wrist", e:"⌚", d:"The joint connecting your hand to your arm.", s:"Captain Nova checked the glowing watch on his ___.", p:"wr" },
+        { w:"crumb", e:"🍪", d:"A tiny piece broken off bread or a cookie.", s:"Not a single cookie ___ was left on the plate!", p:"mb" },
+        { w:"gnome", e:"🧙", d:"A tiny bearded garden creature from fairy tales.", s:"A cheerful garden ___ stood beside the flowers.", p:"gn" },
+        { w:"muscle", e:"💪", d:"Body tissue that pulls bones so you can run and jump.", s:"Potassium in bananas helps every ___ stay strong.", p:"sc" },
+        { w:"scene", e:"🎬", d:"A view or part of a movie or story.", s:"The 3D neon town looks like a ___ from a sci-fi film.", p:"sc" },
+        { w:"sword", e:"⚔️", d:"A long metal blade from ancient legends.", s:"The museum displayed a shining steel ___.", p:"sw" },
+        { w:"wrinkle", e:"👕", d:"A tiny fold or crease in cloth or paper.", s:"Smooth out every ___ on the treasure map.", p:"wr" },
+        { w:"column", e:"🏛️", d:"A tall upright pillar, or a vertical row in a table.", s:"Noble gases sit in the very last ___ of the periodic table.", p:"mn" }
+      ]},
+      { id: "adjectives", name: "🎨 Awesome Adjectives", words: [
+        { w:"brilliant", e:"🌟", d:"Very bright, or super smart and clever.", s:"That was a ___ idea for the science fair!", p:"ll" },
+        { w:"curious", e:"🔍", d:"Eager to learn, ask questions, and explore.", s:"A ___ kid discovers wonders everywhere.", p:"ou" },
+        { w:"fearless", e:"🦁", d:"Super brave and not afraid of challenges.", s:"The ___ explorer walked across the glowing sea bridge.", p:"ea" },
+        { w:"gentle", e:"🕊️", d:"Kind, soft, and careful.", s:"Helium gives the reactor a ___ cooling breeze.", p:"ge" },
+        { w:"gigantic", e:"🦖", d:"Enormously huge in size.", s:"Jupiter's Great Red Spot is a ___ spinning storm.", p:"gi" },
+        { w:"mysterious", e:"🔮", d:"Full of secrets waiting to be solved.", s:"Black holes are the most ___ objects in space.", p:"ys" },
+        { w:"peaceful", e:"🌙", d:"Calm, quiet, and relaxing.", s:"Starlight Town looks so ___ under the stars.", p:"ea" },
+        { w:"powerful", e:"⚡", d:"Having great strength or energy.", s:"Nuclear fusion is a super ___ energy source.", p:"ow" },
+        { w:"radiant", e:"☀️", d:"Shining brightly with warmth or joy.", s:"Magnesium burned with a ___ white flash.", p:"ia" },
+        { w:"ancient", e:"🦕", d:"Very, very old from long ago.", s:"Starlight from ___ galaxies traveled billions of years.", p:"ci" },
+        { w:"electric", e:"⚡", d:"Powered by or crackling with electricity.", s:"An ___ blue arc jumped across the Tesla coil.", p:"tr" },
+        { w:"magnetic", e:"🧲", d:"Able to attract iron or create a force field.", s:"Earth's ___ field shields us from solar wind.", p:"gn" },
+        { w:"colorful", e:"🎆", d:"Filled with many bright shades.", s:"Strontium and Barium paint ___ fireworks.", p:"or" },
+        { w:"magical", e:"🪄", d:"So wonderful it feels like magic.", s:"Gallium melting right in your hand feels ___!", p:"gi" },
+        { w:"frozen", e:"❄️", d:"Turned solid by icy cold temperatures.", s:"Pluto has a giant ___ heart made of nitrogen ice.", p:"ze" },
+        { w:"golden", e:"👑", d:"Shining bright yellow like real gold.", s:"The James Webb telescope has a ___ honeycomb mirror.", p:"ol" }
+      ]},
+      { id: "action", name: "🏃 Action & Adventure", words: [
+        { w:"explore", e:"🧭", d:"To travel around and discover new places.", s:"Let's ___ the Milky Way in the 3D Cosmos Cabin!", p:"pl" },
+        { w:"discover", e:"💡", d:"To find out something new for the first time.", s:"Marie Curie helped ___ the glowing element Radium.", p:"sc" },
+        { w:"imagine", e:"🌈", d:"To picture cool new ideas inside your head.", s:"Can you ___ walking on a floating island?", p:"gi" },
+        { w:"create", e:"🛠️", d:"To build or make something brand new.", s:"Particle colliders ___ super-heavy new elements.", p:"ea" },
+        { w:"launch", e:"🚀", d:"To send a rocket blasting off into the sky.", s:"Hit 400 MW to ___ the Moon rocket!", p:"au" },
+        { w:"rescue", e:"🚒", d:"To save someone or fix an emergency.", s:"Drop a Boron rod to ___ the overheating reactor!", p:"ue" },
+        { w:"protect", e:"🛡️", d:"To keep safe from harm.", s:"Thick Lead shields ___ scientists from gamma rays.", p:"ct" },
+        { w:"balance", e:"⚖️", d:"To keep two sides steady and even.", s:"A great engineer knows how to ___ heat and power.", p:"ce" },
+        { w:"measure", e:"📏", d:"To find the exact size, weight, or temperature.", s:"Sensors ___ the reactor core temperature every second.", p:"ea" },
+        { w:"collect", e:"📦", d:"To gather items into a set.", s:"Can you ___ all 118 glowing chemical elements?", p:"ll" },
+        { w:"sparkle", e:"✨", d:"To shine with tiny bright flashes of light.", s:"Neon signs ___ all along Starlight Town.", p:"ar" },
+        { w:"journey", e:"🗺️", d:"A long and exciting trip from one place to another.", s:"Voyager 1 is on an endless ___ beyond the Sun.", p:"ou" },
+        { w:"invent", e:"⚙️", d:"To design a brand-new gadget or machine.", s:"What wild gadget will you ___ next?", p:"ve" },
+        { w:"whisper", e:"🤫", d:"To speak very softly.", s:"The wind seemed to ___ through the pine trees.", p:"wh" }
+      ]},
+      { id: "champs", name: "🏆 Spelling Bee Champs", words: [
+        { w:"laboratory", e:"🧪", d:"A special room packed with tools for science experiments.", s:"Welcome to Star Lab, your own chemistry ___!", p:"or" },
+        { w:"experiment", e:"🔬", d:"A careful test to see what happens in science.", s:"Every flame test is a colorful chemistry ___.", p:"ex" },
+        { w:"adventure", e:"🗺️", d:"An exciting journey full of surprises.", s:"Zooming to the edge of the universe is a wild ___!", p:"tu" },
+        { w:"chemistry", e:"⚛️", d:"The science of atoms, elements, and how they react.", s:"___ explains why fireworks burst in different colors.", p:"ch" },
+        { w:"electricity", e:"⚡", d:"Energy carried by moving electrons through wires.", s:"Our power plant sends clean ___ across the sea bridge.", p:"tr" },
+        { w:"atmosphere", e:"🌍", d:"The blanket of air surrounding a planet.", s:"Earth's ___ protects us and gives us blue skies.", p:"ph" },
+        { w:"temperature", e:"🌡️", d:"How hot or cold something is.", s:"Watch the core ___ so it stays under 900 degrees!", p:"tu" },
+        { w:"constellation", e:"✨", d:"A pattern of stars that forms a picture in the night sky.", s:"Orion is a famous winter ___.", p:"ll" },
+        { w:"imagination", e:"🌠", d:"The power to dream up brand-new worlds and ideas.", s:"Science grows fastest when powered by ___!", p:"tion" },
+        { w:"microscope", e:"🔬", d:"A tool that magnifies tiny invisible things.", s:"Under the ___, salt grains look like neat little cubes.", p:"sc" },
+        { w:"observatory", e:"🔭", d:"A domed building housing giant space telescopes.", s:"Astronomers at the ___ spotted a brand-new comet.", p:"va" },
+        { w:"photograph", e:"📷", d:"A picture captured with a camera.", s:"In 2022 scientists took the first ___ of our galaxy's black hole.", p:"ph" },
+        { w:"discovery", e:"🏆", d:"Finding something amazing that nobody knew before.", s:"Unlocking element #118 feels like a Nobel Prize ___!", p:"sc" },
+        { w:"symphony", e:"🎵", d:"A grand musical piece played by a full orchestra.", s:"The glowing fountain dances like a light ___.", p:"ph" }
+      ]}
+    ];
+
+    const ALL_WORDS = [];
+    UNITS.forEach(u => u.words.forEach(item => ALL_WORDS.push({ ...item, unitId: u.id, unitName: u.name })));
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+        return {
+          mastered: raw.mastered || {},
+          stage: raw.stage || {},
+          stars: Number(raw.stars) || 0,
+          reviewCount: Number(raw.reviewCount) || 0,
+          gameHits: Number(raw.gameHits) || 0,
+          accent: raw.accent === "UK" ? "UK" : "US",
+          unitId: raw.unitId || "science"
+        };
+      } catch {
+        return { mastered: {}, stage: {}, stars: 0, reviewCount: 0, gameHits: 0, accent: "US", unitId: "science" };
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {}
+      refreshWallet();
+    }
+
+    let st = loadState();
+    let mode = "bee"; // bee | review | detective | phonics
+    let cur = null;
+    let typed = "";
+    let usedHint = false;
+    let locked = false;
+
+    const stageEl = document.getElementById("stage");
+    const unitsRow = document.getElementById("unitsRow");
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = st.accent === "UK" ? "en-GB" : "en-US";
+        u.rate = 0.9;
+        u.pitch = 1.05;
+        speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function refreshWallet() {
+      const sum = window.StarElementsHub ? window.StarElementsHub.getSummary() : { availableStars: st.stars, availablePower: 0 };
+      document.getElementById("starPill").textContent = `⭐ ${sum.availableStars} Stars`;
+      document.getElementById("pwrPill").textContent = `⚡ ${sum.availablePower} Power`;
+    }
+
+    function renderUnits() {
+      unitsRow.innerHTML = UNITS.map(u => {
+        const done = u.words.filter(x => st.mastered[x.w]).length;
+        return `<button type="button" class="unit-chip ${st.unitId === u.id ? "on" : ""}" data-u="${u.id}">${u.name} (${done}/${u.words.length})</button>`;
+      }).join("");
+      unitsRow.querySelectorAll(".unit-chip").forEach(btn => {
+        btn.onclick = () => {
+          st.unitId = btn.dataset.u;
+          saveState();
+          renderUnits();
+          nextQuestion();
+        };
+      });
+    }
+
+    function poolForUnit() {
+      const u = UNITS.find(x => x.id === st.unitId) || UNITS[0];
+      return u.words;
+    }
+
+    function pickNextWord() {
+      const pool = poolForUnit();
+      if (mode === "bee") {
+        const unmastered = pool.filter(x => !st.mastered[x.w]);
+        const list = unmastered.length ? unmastered : pool;
+        const others = list.filter(x => !cur || x.w !== cur.w);
+        return (others.length ? others : list)[Math.floor(Math.random() * (others.length ? others.length : list.length))];
+      }
+      if (mode === "review") {
+        const masteredAll = ALL_WORDS.filter(x => st.mastered[x.w]);
+        const list = masteredAll.length ? masteredAll : pool;
+        const others = list.filter(x => !cur || x.w !== cur.w);
+        return (others.length ? others : list)[Math.floor(Math.random() * (others.length ? others.length : list.length))];
+      }
+      const others = pool.filter(x => !cur || x.w !== cur.w);
+      return (others.length ? others : pool)[Math.floor(Math.random() * (others.length ? others.length : pool.length))];
+    }
+
+    function nextQuestion() {
+      locked = false;
+      typed = "";
+      usedHint = false;
+      cur = pickNextWord();
+      if (mode === "bee" || mode === "review") renderSpelling();
+      else if (mode === "detective") renderDetective();
+      else renderPhonics();
+    }
+
+    function renderSpelling() {
+      const target = cur.w.toLowerCase();
+      const prog = st.mastered[cur.w] ? 3 : (Number(st.stage[cur.w]) || 0);
+      const isMastered = Boolean(st.mastered[cur.w]);
+      const badge = mode === "review"
+        ? `⚡ Review Sprint · ${3 - (st.reviewCount % 3)} more to +1 ⚡`
+        : (isMastered ? "🏆 Mastered! (Clean spell → Review +1 ⚡ progress)" : `⭐ Clean Mastery ${prog}/3`);
+
+      const dotsHtml = [0,1,2].map(i => `<span class="dot ${i < prog ? "on" : ""}"></span>`).join("");
+
+      stageEl.innerHTML = `
+        <div class="stage-top">
+          <span>${badge}</span>
+          <span class="dots">${dotsHtml}</span>
+        </div>
+        <div class="clue-box">
+          <div class="clue-emoji">${cur.e}</div>
+          <div class="clue-def">${cur.d}</div>
+          <div class="clue-sent">“${cur.s}”</div>
+          <div class="audio-row">
+            <button type="button" class="btn-sm" id="btnSay">🔊 Hear Word</button>
+            <button type="button" class="btn-sm" id="btnSent">🗣️ Hear Sentence</button>
+            <button type="button" class="btn-sm hint" id="btnHint">💡 Letter Hint</button>
+            <button type="button" class="btn-sm skip" id="btnSkip">⏭️ Next</button>
+          </div>
+        </div>
+        <div class="slots" id="slots"></div>
+        <div class="feedback info" id="fb">Listen &amp; spell the ${target.length}-letter word!</div>
+        <div class="kbd" id="kbd">
+          <div class="krow">${"qwertyuiop".split("").map(k=>`<button type="button" class="key" data-k="${k}">${k}</button>`).join("")}</div>
+          <div class="krow">${"asdfghjkl".split("").map(k=>`<button type="button" class="key" data-k="${k}">${k}</button>`).join("")}</div>
+          <div class="krow">
+            <button type="button" class="key wide" data-k="BACK">⌫ Del</button>
+            ${"zxcvbnm".split("").map(k=>`<button type="button" class="key" data-k="${k}">${k}</button>`).join("")}
+            <button type="button" class="key go" data-k="GO">Check ✓</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnSay").onclick = () => speak(cur.w);
+      document.getElementById("btnSent").onclick = () => speak(cur.s.replace("___", cur.w));
+      document.getElementById("btnSkip").onclick = () => nextQuestion();
+      document.getElementById("btnHint").onclick = () => {
+        if (locked) return;
+        usedHint = true;
+        if (typed.length < target.length) {
+          // Fill next correct letter
+          let prefix = "";
+          for (let i = 0; i < typed.length; i++) {
+            if (typed[i] === target[i]) prefix += typed[i];
+            else break;
+          }
+          typed = prefix + target[prefix.length];
+          updateSlots();
+          setFb("💡 Hint used (this round is practice — no ⭐/⚡ reward, try cleanly next time!)", "info");
+        }
+      };
+      document.getElementById("kbd").querySelectorAll(".key").forEach(btn => {
+        btn.onclick = () => handleKey(btn.dataset.k);
+      });
+      updateSlots();
+      speak(cur.w);
+    }
+
+    function updateSlots(statusClass) {
+      const slotsEl = document.getElementById("slots");
+      if (!slotsEl || !cur) return;
+      const target = cur.w.toLowerCase();
+      slotsEl.innerHTML = target.split("").map((_, i) => {
+        const ch = typed[i] || "";
+        const cls = statusClass || (ch ? (usedHint ? "hinted" : "filled") : "");
+        return `<div class="slot ${cls}">${ch}</div>`;
+      }).join("");
+    }
+
+    function setFb(msg, cls) {
+      const el = document.getElementById("fb");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "feedback " + (cls || "info");
+    }
+
+    function handleKey(k) {
+      if (locked || (mode !== "bee" && mode !== "review") || !cur) return;
+      const target = cur.w.toLowerCase();
+      if (k === "BACK") {
+        typed = typed.slice(0, -1);
+        updateSlots();
+        return;
+      }
+      if (k === "GO") {
+        checkSpell();
+        return;
+      }
+      if (/^[a-z]$/.test(k) && typed.length < target.length) {
+        typed += k;
+        updateSlots();
+        if (typed.length === target.length) checkSpell();
+      }
+    }
+
+    function checkSpell() {
+      const target = cur.w.toLowerCase();
+      if (typed.toLowerCase() === target) {
+        locked = true;
+        updateSlots("ok");
+        speak(cur.w);
+        if (usedHint) {
+          setFb(`Nice practice! "${cur.w}" — try spelling it without hints to earn ⭐/⚡!`, "ok");
+        } else if (!st.mastered[cur.w]) {
+          const nextStage = (Number(st.stage[cur.w]) || 0) + 1;
+          st.stage[cur.w] = nextStage;
+          if (nextStage >= 3) {
+            st.mastered[cur.w] = true;
+            st.stars = Math.max(st.stars + 1, Object.keys(st.mastered).filter(k => st.mastered[k]).length);
+            saveState();
+            renderUnits();
+            setFb(`🎉 MASTERED "${cur.w}" (3/3)! +1 ⭐ Star earned for your Element Keyboard!`, "ok");
+          } else {
+            saveState();
+            setFb(`✨ Clean spell! "${cur.w}" (${nextStage}/3 toward +1 ⭐ Star)`, "ok");
+          }
+        } else {
+          st.reviewCount += 1;
+          const earnedNow = st.reviewCount % 3 === 0;
+          saveState();
+          setFb(earnedNow
+            ? `⚡ BOOM! +1 Power earned for Starlight Nuclear Town!`
+            : `⚡ Great review! ${3 - (st.reviewCount % 3)} more reviews to earn +1 ⚡ Power!`, "ok");
+        }
+        setTimeout(() => nextQuestion(), 1450);
+      } else {
+        updateSlots("bad");
+        setFb(`Oops! Try again — tap 🔊 Hear Word or 💡 Letter Hint.`, "bad");
+        setTimeout(() => {
+          typed = "";
+          updateSlots();
+        }, 620);
+      }
+    }
+
+    function renderDetective() {
+      const distractors = ALL_WORDS.filter(x => x.w !== cur.w).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [cur, ...distractors].sort(() => Math.random() - 0.5);
+      const need = 5 - (st.gameHits % 5);
+
+      stageEl.innerHTML = `
+        <div class="stage-top">
+          <span>🎯 Word Detective · ${need} more hits → +1 ⚡ Power</span>
+          <span>Total Hits: ${st.gameHits}</span>
+        </div>
+        <div class="clue-box">
+          <div class="clue-emoji">${cur.e}</div>
+          <div class="clue-def">${cur.d}</div>
+          <div class="clue-sent">“${cur.s}”</div>
+        </div>
+        <div class="feedback info" id="fb">Which word matches this clue?</div>
+        <div class="choices" id="choices">
+          ${opts.map(o => `<button type="button" class="choice" data-w="${o.w}">${o.w}</button>`).join("")}
+        </div>
+      `;
+
+      document.getElementById("choices").querySelectorAll(".choice").forEach(btn => {
+        btn.onclick = () => {
+          if (locked) return;
+          if (btn.dataset.w === cur.w) {
+            locked = true;
+            btn.classList.add("ok");
+            speak(cur.w);
+            st.gameHits += 1;
+            const boom = st.gameHits % 5 === 0;
+            saveState();
+            setFb(boom ? `⚡ AWESOME! 5 hits reached — +1 ⚡ Power for Starlight Town!` : `🎯 Spot on! "${cur.w}" (${5 - (st.gameHits % 5)} more → +1 ⚡)`, "ok");
+            setTimeout(() => nextQuestion(), 1100);
+          } else {
+            btn.classList.add("bad");
+            setFb("Not quite — read the clue again!", "bad");
+          }
+        };
+      });
+    }
+
+    function renderPhonics() {
+      const w = cur.w.toLowerCase();
+      const chunk = (cur.p && w.includes(cur.p)) ? cur.p : w.slice(1, 3);
+      const idx = w.indexOf(chunk);
+      const pre = w.slice(0, idx);
+      const post = w.slice(idx + chunk.length);
+      const allChunks = ["ph","gh","kn","wr","qu","tion","sion","ough","ie","ei","ea","ee","au","ou","sc","gn","mb","wh","ch","th","ck","ll","ss","pl","cr","gr","ar","or"];
+      const decoys = allChunks.filter(c => c !== chunk).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [chunk, ...decoys].sort(() => Math.random() - 0.5);
+      const need = 5 - (st.gameHits % 5);
+
+      stageEl.innerHTML = `
+        <div class="stage-top">
+          <span>🧩 Phonics Builder · ${need} more hits → +1 ⚡ Power</span>
+          <span>Total Hits: ${st.gameHits}</span>
+        </div>
+        <div class="clue-box">
+          <div class="clue-emoji">${cur.e}</div>
+          <div class="phonics-word">${pre}<span class="phonics-blank">?</span>${post}</div>
+          <div class="clue-def" style="font-size:14px">${cur.d}</div>
+          <div class="audio-row"><button type="button" class="btn-sm" id="btnSayP">🔊 Hear Word</button></div>
+        </div>
+        <div class="feedback info" id="fb">Pick the missing phonics letters!</div>
+        <div class="choices" id="choices">
+          ${opts.map(o => `<button type="button" class="choice" data-c="${o}">${o}</button>`).join("")}
+        </div>
+      `;
+      document.getElementById("btnSayP").onclick = () => speak(cur.w);
+      speak(cur.w);
+
+      document.getElementById("choices").querySelectorAll(".choice").forEach(btn => {
+        btn.onclick = () => {
+          if (locked) return;
+          if (btn.dataset.c === chunk) {
+            locked = true;
+            btn.classList.add("ok");
+            document.querySelector(".phonics-blank").textContent = chunk;
+            st.gameHits += 1;
+            const boom = st.gameHits % 5 === 0;
+            saveState();
+            setFb(boom ? `⚡ PHONICS PRO! +1 ⚡ Power added to your wallet!` : `🧩 Nice! "${cur.w}" (${5 - (st.gameHits % 5)} more → +1 ⚡)`, "ok");
+            setTimeout(() => nextQuestion(), 1100);
+          } else {
+            btn.classList.add("bad");
+            setFb("Try another phonics sound!", "bad");
+          }
+        };
+      });
+    }
+
+    // Physical keyboard support
+    window.addEventListener("keydown", e => {
+      if (mode !== "bee" && mode !== "review") return;
+      if (e.key === "Backspace") { handleKey("BACK"); e.preventDefault(); }
+      else if (e.key === "Enter") { handleKey("GO"); e.preventDefault(); }
+      else if (/^[a-zA-Z]$/.test(e.key)) { handleKey(e.key.toLowerCase()); }
+    });
+
+    // Mode tabs
+    document.querySelectorAll(".tab").forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+        t.classList.add("on");
+        mode = t.dataset.mode;
+        nextQuestion();
+      };
+    });
+
+    // Accent toggle
+    function syncAccent() {
+      document.getElementById("accUS").classList.toggle("on", st.accent === "US");
+      document.getElementById("accUK").classList.toggle("on", st.accent === "UK");
+    }
+    document.getElementById("accUS").onclick = () => { st.accent = "US"; saveState(); syncAccent(); if (cur) speak(cur.w); };
+    document.getElementById("accUK").onclick = () => { st.accent = "UK"; saveState(); syncAccent(); if (cur) speak(cur.w); };
+
+    syncAccent();
+    refreshWallet();
+    renderUnits();
+    nextQuestion();
+  })();
+  </script>
+</body>
+</html>

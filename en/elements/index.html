@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>118-Element Glowing Keyboard · Star Lab</title>
+  <style>
+    :root {
+      --bg-page: radial-gradient(circle at 18% 12%, #1A2444 0%, #0B0F1A 52%, #070A12 100%);
+      --chassis-bg: linear-gradient(165deg, #192033 0%, #0E1320 100%);
+      --chassis-border: rgba(148, 179, 255, 0.18);
+      --chassis-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --text-main: #F1F5FF;
+      --text-soft: #96A6C8;
+      --panel-bg: rgba(20, 27, 45, 0.82);
+      --panel-border: rgba(148, 179, 255, 0.16);
+      --unlit-top: linear-gradient(180deg, #252E44 0%, #1C2336 100%);
+      --unlit-ledge: #101522;
+      --unlit-border: rgba(255, 255, 255, 0.08);
+      --unlit-ink: rgba(175, 192, 224, 0.44);
+      --socket-bg: rgba(6, 9, 16, 0.65);
+      --modal-bg: rgba(18, 24, 41, 0.94);
+    }
+
+    body[data-theme="cream"] {
+      --bg-page:
+        radial-gradient(circle at 14% 12%, rgba(255, 214, 102, 0.28), transparent 34%),
+        radial-gradient(circle at 86% 14%, rgba(59, 158, 255, 0.22), transparent 36%),
+        linear-gradient(165deg, #FFFBF0 0%, #EEF6FF 100%);
+      --chassis-bg: linear-gradient(165deg, #FAF6EE 0%, #EFE8DC 100%);
+      --chassis-border: #DDD2C0;
+      --chassis-shadow: 0 18px 42px rgba(96, 78, 52, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      --text-main: #243044;
+      --text-soft: #64748E;
+      --panel-bg: rgba(255, 255, 255, 0.9);
+      --panel-border: #DFEAFA;
+      --unlit-top: linear-gradient(180deg, #FFFFFF 0%, #EEF2F7 100%);
+      --unlit-ledge: #CBD5E4;
+      --unlit-border: #DCE4F0;
+      --unlit-ink: rgba(96, 114, 142, 0.52);
+      --socket-bg: rgba(176, 166, 150, 0.22);
+      --modal-bg: rgba(255, 253, 248, 0.97);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "Quicksand", "Nunito", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text-main);
+      background: var(--bg-page);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(42px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      background: rgba(128, 150, 195, 0.14);
+      border: 1.5px solid var(--panel-border);
+      transition: transform 0.12s ease;
+    }
+    .back-pill:active { transform: scale(0.96); }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+    .title-block p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      color: var(--text-main);
+      background: rgba(128, 150, 195, 0.14);
+      border: 1.5px solid var(--panel-border);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .stat-chip:hover { border-color: #60A5FA; }
+    .stat-chip:active { transform: scale(0.96); }
+
+    /* Energy & Action Banner */
+    .energy-deck {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .energy-progress {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .energy-nums {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+
+    .energy-big {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .energy-sub {
+      font-size: 13px;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .bar-bg {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(130, 150, 190, 0.2);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3B9EFF, #A78BFA, #2ECC8B);
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn-light-next {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 900;
+      padding: 11px 20px;
+      border-radius: 16px;
+      color: #1B1200;
+      background: linear-gradient(180deg, #FFD666 0%, #FFB020 100%);
+      box-shadow: 0 5px 0 #C87E00, 0 0 24px rgba(255, 184, 48, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-light-next:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #C87E00;
+    }
+    .btn-light-next.empty {
+      background: rgba(130, 150, 190, 0.16);
+      color: var(--text-soft);
+      box-shadow: none;
+      border: 1.5px solid var(--panel-border);
+    }
+
+    /* Legend Filter Strip */
+    .legend-bar {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-soft);
+      background: var(--panel-bg);
+      border: 1.5px solid var(--panel-border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .legend-pill.active {
+      color: var(--text-main);
+      border-color: var(--dot-c, #60A5FA);
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.36);
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--dot-c);
+    }
+
+    /* Mechanical Keyboard Chassis - Fluid Full-Screen Fit */
+    .keyboard-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .keyboard-chassis {
+      width: 100%;
+      background: var(--chassis-bg);
+      border: 2px solid var(--chassis-border);
+      border-radius: clamp(16px, 2.2vw, 30px);
+      padding: clamp(10px, 1.5vw, 20px) clamp(8px, 1.3vw, 18px) clamp(12px, 1.8vw, 24px);
+      box-shadow: var(--chassis-shadow);
+      position: relative;
+    }
+
+    .chassis-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(6px, 1vw, 12px);
+      padding: 0 4px;
+      font-size: clamp(9px, 1vw, 11.5px);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      opacity: 0.78;
+    }
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+      grid-template-rows: repeat(7, clamp(38px, 5.1vw, 58px)) clamp(8px, 1.2vw, 16px) repeat(2, clamp(38px, 5.1vw, 58px));
+      gap: clamp(3px, 0.5vw, 7px) clamp(2.5px, 0.45vw, 6px);
+      align-items: stretch;
+    }
+
+    .series-tag {
+      grid-column: 1 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: clamp(3px, 0.6vw, 8px);
+      font-size: clamp(8px, 0.9vw, 11px);
+      font-weight: 800;
+      color: var(--text-soft);
+      opacity: 0.76;
+      white-space: nowrap;
+    }
+
+    /* Tactile 3D Mechanical Keycap */
+    .key-socket {
+      background: var(--socket-bg);
+      border-radius: clamp(6px, 0.95vw, 12px);
+      padding: clamp(1px, 0.2vw, 2px) clamp(1px, 0.2vw, 2px) clamp(3px, 0.4vw, 5px);
+      display: flex;
+      min-width: 0;
+    }
+
+    .keycap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      border-radius: clamp(5px, 0.85vw, 10px);
+      border: 1.5px solid var(--unlit-border);
+      background: var(--unlit-top);
+      box-shadow: 0 clamp(2.5px, 0.35vw, 4px) 0 var(--unlit-ledge), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      color: var(--unlit-ink);
+      cursor: pointer;
+      padding: clamp(2px, 0.35vw, 4px) 2px clamp(2px, 0.3vw, 3px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      font-family: inherit;
+      overflow: hidden;
+      transition: transform 0.08s ease, box-shadow 0.1s ease, filter 0.18s ease, opacity 0.2s ease;
+    }
+
+    /* Subtle concave keycap dish */
+    .keycap::before {
+      content: "";
+      position: absolute;
+      inset: 3px 4px 5px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.08) 100%);
+      pointer-events: none;
+    }
+
+    .keycap:hover {
+      transform: translateY(-2px);
+    }
+
+    .keycap:active, .keycap.pressed {
+      transform: translateY(3px) !important;
+      box-shadow: 0 1px 0 var(--k-ledge, var(--unlit-ledge)) !important;
+    }
+
+    .keycap.can-unlock:not(.lit):hover {
+      border-color: rgba(255, 200, 75, 0.65);
+      box-shadow: 0 4px 0 var(--unlit-ledge), 0 0 14px rgba(255, 195, 65, 0.28);
+      color: #FFD666;
+    }
+
+    .keycap.dimmed {
+      opacity: 0.25;
+      filter: grayscale(0.5);
+    }
+
+    /* Lit Illuminated Keycaps by Family */
+    .keycap.lit {
+      background: var(--k-top);
+      border-color: var(--k-border);
+      color: var(--k-ink, #FFFFFF);
+      box-shadow:
+        0 4px 0 var(--k-ledge),
+        0 0 18px var(--k-glow),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .keycap.lit::before {
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.08) 100%);
+    }
+
+    .keycap.lit.just-lit {
+      animation: igniteKey 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes igniteKey {
+      0% { transform: scale(0.85) translateY(3px); filter: brightness(1.8); }
+      45% { transform: scale(1.16) translateY(-4px); filter: brightness(1.35); }
+      100% { transform: scale(1) translateY(0); filter: brightness(1); }
+    }
+
+    .k-num {
+      position: relative;
+      z-index: 1;
+      align-self: flex-start;
+      padding-left: 1px;
+      font-size: clamp(7px, 0.8vw, 9.5px);
+      font-weight: 800;
+      line-height: 1;
+      opacity: 0.85;
+    }
+
+    .k-sym {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(10.5px, 1.5vw, 17px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .k-zh {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(7.5px, 0.82vw, 9.5px);
+      font-weight: 800;
+      line-height: 1;
+      opacity: 0.92;
+    }
+
+    .k-g4-dot {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: clamp(3.5px, 0.45vw, 5px);
+      height: clamp(3.5px, 0.45vw, 5px);
+      border-radius: 50%;
+      background: #FFE58F;
+      box-shadow: 0 0 6px #FFE58F;
+    }
+
+    .k-lv {
+      position: absolute;
+      top: 2px;
+      right: 2.5px;
+      font-size: clamp(6px, 0.65vw, 8px);
+      font-weight: 900;
+      line-height: 1;
+      color: #FFF3B0;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.65);
+      letter-spacing: -0.08em;
+      z-index: 2;
+    }
+    .keycap.lit.lv-2 {
+      box-shadow: 0 clamp(2.5px, 0.35vw, 4px) 0 var(--k-ledge), 0 0 14px rgba(255, 214, 102, 0.55), inset 0 1.5px 0 rgba(255,255,255,0.55);
+      border-color: #FFE58F;
+    }
+    .keycap.lit.lv-3 {
+      box-shadow: 0 clamp(2.5px, 0.35vw, 4px) 0 var(--k-ledge), 0 0 20px rgba(255, 196, 54, 0.82), inset 0 2px 0 #FFFFFF;
+      border-color: #FFF3B0;
+    }
+
+    .upgrade-box {
+      background: linear-gradient(135deg, rgba(255, 196, 54, 0.13), rgba(96, 165, 250, 0.11));
+      border: 1.5px solid rgba(255, 214, 102, 0.42);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .upgrade-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .lv-badge {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFD666, #FF9F1C);
+      color: #3B2100;
+    }
+
+    .k-cost {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(6.5px, 0.75vw, 8.5px);
+      font-weight: 900;
+      line-height: 1;
+      opacity: 0.78;
+      letter-spacing: -0.02em;
+    }
+    .keycap.r-ur:not(.lit) {
+      border-color: rgba(244, 114, 182, 0.58);
+      box-shadow: 0 clamp(2.5px, 0.35vw, 4px) 0 var(--unlit-ledge), inset 0 0 10px rgba(244, 114, 182, 0.22);
+    }
+    .keycap.r-ur:not(.lit) .k-cost { color: #F9A8D4; opacity: 1; }
+    .keycap.r-ssr:not(.lit) {
+      border-color: rgba(255, 205, 86, 0.42);
+      box-shadow: 0 clamp(2.5px, 0.35vw, 4px) 0 var(--unlit-ledge), inset 0 0 8px rgba(255, 205, 86, 0.14);
+    }
+    .keycap.r-sr:not(.lit) {
+      border-color: rgba(167, 139, 250, 0.32);
+    }
+    .keycap.r-ssr:not(.lit) .k-cost { color: #FFD666; opacity: 0.95; }
+    .keycap.r-sr:not(.lit) .k-cost { color: #C4B5FD; opacity: 0.9; }
+    .keycap.r-r:not(.lit) .k-cost { color: #7DD3FC; opacity: 0.85; }
+    body[data-theme="cream"] .keycap.r-ur:not(.lit) .k-cost { color: #BE185D; }
+    body[data-theme="cream"] .keycap.r-ssr:not(.lit) .k-cost { color: #B45309; }
+    body[data-theme="cream"] .keycap.r-sr:not(.lit) .k-cost { color: #6D28D9; }
+    body[data-theme="cream"] .keycap.r-r:not(.lit) .k-cost { color: #0369A1; }
+
+    .rarity-pill {
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .rarity-N   { background: rgba(148, 163, 184, 0.22); color: #CBD5E1; }
+    .rarity-R   { background: rgba(56, 189, 248, 0.22); color: #7DD3FC; }
+    .rarity-SR  { background: rgba(167, 139, 250, 0.26); color: #DDD6FE; }
+    .rarity-SSR { background: linear-gradient(135deg, rgba(255, 214, 102, 0.32), rgba(255, 138, 76, 0.32)); color: #FFE58F; border: 1px solid rgba(255, 214, 102, 0.55); }
+    .rarity-UR  { background: linear-gradient(135deg, rgba(244, 114, 182, 0.35), rgba(139, 92, 246, 0.38)); color: #FBCFE8; border: 1px solid rgba(244, 114, 182, 0.7); box-shadow: 0 0 12px rgba(244, 114, 182, 0.32); }
+    body[data-theme="cream"] .rarity-N   { color: #475569; }
+    body[data-theme="cream"] .rarity-R   { color: #0369A1; }
+    body[data-theme="cream"] .rarity-SR  { color: #6D28D9; }
+    body[data-theme="cream"] .rarity-SSR { color: #9A3412; border-color: rgba(217, 119, 6, 0.45); }
+    body[data-theme="cream"] .rarity-UR  { color: #9D174D; border-color: rgba(219, 39, 119, 0.55); }
+
+    .reactor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(128, 150, 195, 0.14);
+      border: 1px solid var(--panel-border);
+      margin-bottom: 12px;
+    }
+    .reactor-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    @media (max-width: 540px) {
+      .page { padding: calc(10px + env(safe-area-inset-top)) 10px calc(32px + env(safe-area-inset-bottom)); }
+      .topbar { padding: 10px 12px; border-radius: 18px; margin-bottom: 10px; }
+      .title-block h1 { font-size: 16px; }
+      .energy-deck { padding: 12px 14px; border-radius: 18px; margin-bottom: 10px; }
+      .energy-big { font-size: 17px; }
+      .btn-light-next { width: 100%; justify-content: center; padding: 10px 14px; font-size: 14px; }
+      .keyboard-chassis {
+        min-width: 620px;
+      }
+      .pt-grid {
+        grid-template-rows: repeat(7, 42px) 10px repeat(2, 42px);
+      }
+      .k-sym { font-size: 12px; }
+      .k-num, .k-zh { font-size: 8px; }
+      .modal-card { padding: 20px 16px 18px; border-radius: 24px; }
+      .big-key-preview { width: 78px; height: 78px; border-radius: 18px; }
+      .big-key-sym { font-size: 28px; }
+      .atom-stage { flex-direction: column; text-align: center; }
+    }
+
+    /* Family Color Palettes */
+    .cat-alkali     { --k-top: linear-gradient(180deg,#FF866B,#F05442); --k-ledge:#B43225; --k-border:#FFB5A3; --k-glow:rgba(255,107,87,0.45); }
+    .cat-alkaline   { --k-top: linear-gradient(180deg,#FFCA4B,#EB9A0C); --k-ledge:#B06E00; --k-border:#FFE399; --k-glow:rgba(255,184,48,0.45); --k-ink:#3A2300; }
+    .cat-transition { --k-top: linear-gradient(180deg,#64B8FF,#2B86EB); --k-ledge:#185AA8; --k-border:#A6D7FF; --k-glow:rgba(76,168,255,0.44); }
+    .cat-post       { --k-top: linear-gradient(180deg,#44DFB5,#18B58A); --k-ledge:#0E7E5F; --k-border:#9AF2D8; --k-glow:rgba(45,212,168,0.42); }
+    .cat-metalloid  { --k-top: linear-gradient(180deg,#56D4F5,#1FA3CC); --k-ledge:#107091; --k-border:#A6E9FC; --k-glow:rgba(56,189,248,0.42); }
+    .cat-nonmetal   { --k-top: linear-gradient(180deg,#6FA8FF,#3B78F0); --k-ledge:#214EB3; --k-border:#B3D0FF; --k-glow:rgba(96,165,250,0.46); }
+    .cat-noble      { --k-top: linear-gradient(180deg,#B99BFF,#835BF2); --k-ledge:#5835BD; --k-border:#DECFFF; --k-glow:rgba(167,139,250,0.52); }
+    .cat-lanthanide { --k-top: linear-gradient(180deg,#FF8FC5,#E35398); --k-ledge:#A62D69; --k-border:#FFC4E0; --k-glow:rgba(244,114,182,0.44); }
+    .cat-actinide   { --k-top: linear-gradient(180deg,#4CE6A8,#17B877); --k-ledge:#0C7D4F; --k-border:#A1F5D2; --k-glow:rgba(52,211,153,0.48); }
+    .cat-unknown    { --k-top: linear-gradient(180deg,#9AA4FF,#636FF2); --k-ledge:#404AB5; --k-border:#C7CCFF; --k-glow:rgba(129,140,248,0.44); }
+
+    /* Modal Overlay (Floating Element Card) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 20, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open {
+      display: grid;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 470px;
+      max-height: 86vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--modal-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 30px;
+      padding: 24px 22px 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+      position: relative;
+      animation: popCard 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popCard {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--panel-border);
+      background: rgba(130, 150, 190, 0.14);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .inspector-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .big-key-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      background: var(--k-top);
+      border: 2.5px solid var(--k-border);
+      box-shadow: 0 7px 0 var(--k-ledge), 0 0 28px var(--k-glow), inset 0 2px 0 rgba(255,255,255,0.45);
+      color: var(--k-ink, #FFFFFF);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      flex-shrink: 0;
+    }
+
+    .big-key-num { align-self: flex-start; font-size: 13px; font-weight: 900; }
+    .big-key-sym { font-size: 36px; font-weight: 900; line-height: 1; }
+    .big-key-zh  { font-size: 14px; font-weight: 900; }
+
+    .inspector-meta h2 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inspector-en {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .speak-mini {
+      border: none;
+      background: rgba(59, 158, 255, 0.2);
+      color: #60A5FA;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    body[data-theme="cream"] .speak-mini { color: #1E75D4; }
+
+    .meta-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .m-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(130, 150, 190, 0.16);
+      color: var(--text-main);
+    }
+
+    .g4-pill {
+      background: linear-gradient(135deg, rgba(167,139,250,0.28), rgba(96,165,250,0.28));
+      border: 1px solid rgba(196,181,253,0.45);
+      color: #DDD6FE;
+    }
+    body[data-theme="cream"] .g4-pill { color: #673AD6; }
+
+    .atom-stage {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(128, 150, 195, 0.09);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .atom-canvas {
+      width: 118px;
+      height: 118px;
+      flex-shrink: 0;
+    }
+
+    .fact-box {
+      background: rgba(128, 150, 195, 0.09);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-modal {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--panel-border);
+      background: rgba(130, 150, 190, 0.14);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn-modal.primary {
+      background: linear-gradient(180deg, #47A6FF, #227CE0);
+      border-color: #77C1FF;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #1659A8;
+    }
+    .btn-modal.gold {
+      background: linear-gradient(180deg, #FFD666, #FFB020);
+      border-color: #FFE599;
+      color: #3A2200;
+      box-shadow: 0 4px 0 #C87E00;
+    }
+    .btn-modal:active { transform: translateY(2px); }
+
+    .spark {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2000;
+      animation: sparkFly 0.7s ease-out forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="page">
+    <header class="topbar">
+      <div class="brand-left">
+        <a class="back-pill" href="../">← Star Lab Home</a>
+        <div class="title-block">
+          <h1>⚛️ 118-Element Glowing Keyboard</h1>
+          <p>Master words in Spelling Lab to earn ⭐ Stars, unlock all 118 elements, and upgrade them to Lv.3!</p>
+        </div>
+      </div>
+      <div class="controls-right">
+        <a class="stat-chip" href="../reactor/" id="reactorChip" style="border-color:rgba(52,211,153,0.5);background:rgba(16,185,129,0.16);">⚡ 0 Power · Nuclear Town</a>
+        <a class="stat-chip" href="../spelling/" id="enChip">🐱 Spelling Lab ⭐ 0</a>
+        <button class="stat-chip" id="themeBtn" onclick="toggleTheme()">☀️ Cream Theme</button>
+      </div>
+    </header>
+
+    <section class="energy-deck">
+      <div class="energy-progress">
+        <div class="energy-nums">
+          <span class="energy-big" id="litBigEl">Lit 1 / 118 Keys</span>
+          <span class="energy-sub" id="energyHintEl">Tap any lit key to inspect & upgrade, or unlock dark keys with ⭐ Stars!</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="barFillEl" style="width: 1%"></div>
+        </div>
+      </div>
+      <button class="btn-light-next" id="lightNextBtn" onclick="handleLightNext()">
+        ⭐ Unlock Next Element
+      </button>
+    </section>
+
+    <div class="legend-bar" id="legendBar"></div>
+
+    <div class="keyboard-scroll">
+      <div class="keyboard-chassis">
+        <div class="chassis-label">
+          <span>STAR'S LAB · 118-KEY CHEMICAL PERIODIC DECK</span>
+          <span id="chassisHint">CLICK ANY LIT KEY TO INSPECT</span>
+        </div>
+        <div class="pt-grid" id="ptGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Element Inspector / Unlock Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if (event.target === this) closeModal()">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script src="../shared/elements-hub.js?v=en1"></script>
+  <script>
+    const HUB = window.StarElementsHub;
+    let activeFilter = null;
+    let atomAnimFrame = null;
+    let audioCtx = null;
+    const voiceAudio = new Audio();
+
+    const LEGEND = [
+      { key: null, label: "All 118", color: "#94A3B8" },
+      { key: "nonmetal", label: "Nonmetals", color: "#60A5FA" },
+      { key: "noble", label: "Noble Gases", color: "#A78BFA" },
+      { key: "alkali", label: "Alkali", color: "#FF6B57" },
+      { key: "alkaline", label: "Alkaline Earth", color: "#FFB830" },
+      { key: "transition", label: "Transition", color: "#4CA8FF" },
+      { key: "metalloid", label: "Metalloids", color: "#38BDF8" },
+      { key: "post", label: "Post-Transition", color: "#2DD4A8" },
+      { key: "lanthanide", label: "Lanthanides", color: "#F472B6" },
+      { key: "actinide", label: "Actinides", color: "#34D399" }
+    ];
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    // Mechanical Keycap Click + Light-up Chime
+    function playKeySound(kind = "click") {
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      if (kind === "click") {
+        // Tactile mechanical switch thock
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } else if (kind === "ignite") {
+        const freqs = [523.25, 659.25, 783.99, 1046.5];
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.055);
+          gain.gain.setValueAtTime(0.15, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.25);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.26);
+        });
+      } else if (kind === "locked") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.08);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+    }
+
+    function speakEn(word) {
+      unlockAudio();
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(word);
+          u.lang = "en-US";
+          u.rate = 0.88;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    }
+
+    function burstSparks(x, y) {
+      const colors = ["#FFD666", "#60A5FA", "#A78BFA", "#34D399", "#F472B6"];
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement("div");
+        s.className = "spark";
+        const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.3;
+        const dist = 36 + Math.random() * 68;
+        s.style.left = x + "px";
+        s.style.top = y + "px";
+        s.style.background = colors[i % colors.length];
+        s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+        s.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 750);
+      }
+    }
+
+    function applyTheme(t) {
+      document.body.setAttribute("data-theme", t);
+      document.getElementById("themeBtn").textContent = t === "dark" ? "☀️ Cream Theme" : "🌙 Dark Neon";
+    }
+
+    function toggleTheme() {
+      const cur = document.body.getAttribute("data-theme") || "dark";
+      const next = HUB.setTheme(cur === "dark" ? "cream" : "dark");
+      applyTheme(next);
+      playKeySound("click");
+    }
+
+    function renderLegend() {
+      document.getElementById("legendBar").innerHTML = LEGEND.map(item => `
+        <button class="legend-pill ${activeFilter === item.key ? "active" : ""}"
+                style="--dot-c:${item.color}"
+                onclick="setFilter(${item.key ? `'${item.key}'` : "null"})">
+          <span class="legend-dot"></span>
+          <span>${item.label}</span>
+        </button>
+      `).join("");
+    }
+
+    function setFilter(key) {
+      activeFilter = activeFilter === key ? null : key;
+      playKeySound("click");
+      renderLegend();
+      renderBoard();
+    }
+
+    function renderBoard(justLitZ = null) {
+      const sum = HUB.getSummary();
+      applyTheme(sum.theme);
+
+      const reactorChip = document.getElementById("reactorChip");
+      if (reactorChip) {
+        reactorChip.textContent = sum.grid.isPowered
+          ? `⚡ ${sum.availablePower} Power · Town ${HUB.formatRemainTime(sum.grid.remainMs)} left`
+          : `⚡ ${sum.availablePower} Power · Visit Nuclear Town`;
+      }
+      document.getElementById("enChip").textContent = `🐱 Spelling ⭐ ${sum.enStars} (+1⭐/word)`;
+      document.getElementById("litBigEl").textContent = `Lit ${sum.litCount} / 118 Keys · ⭐ ${sum.availableStars} Available`;
+      document.getElementById("barFillEl").style.width = `${Math.max(1, Math.round((sum.litCount / 118) * 100))}%`;
+
+      const litSet = new Set(sum.hub.lit);
+      const nextUnlit = HUB.ELEMENTS.find(e => !litSet.has(e.z));
+      const cheapest = HUB.ELEMENTS.filter(e=>!litSet.has(e.z)).reduce((best,e)=>!best||e.cost<best.cost?e:best,null);
+      const nextAffordable = HUB.ELEMENTS.find(e => !litSet.has(e.z) && sum.availableStars >= e.cost);
+      const nextBtn = document.getElementById("lightNextBtn");
+      if (!nextUnlit) {
+        nextBtn.classList.add("empty");
+        nextBtn.textContent = `🏆 All 118 Lit · Upgrade (⭐${sum.availableStars})`;
+        document.getElementById("energyHintEl").textContent =
+          `Amazing! All 118 keys are lit! Tap any key to upgrade it to Lv.2 ★★ or Lv.3 ★★★ for mega reactor power!`;
+        document.getElementById("chassisHint").textContent = "ALL 118 KEYS ILLUMINATED · CLICK TO UPGRADE";
+      } else if (nextAffordable) {
+        nextBtn.classList.remove("empty");
+        nextBtn.textContent = `⭐ Unlock #${nextAffordable.z} ${nextAffordable.sym} (⭐${nextAffordable.cost} · Have ⭐${sum.availableStars})`;
+        document.getElementById("energyHintEl").textContent =
+          `You have ⭐ ${sum.availableStars} Stars ready (Total ${sum.totalStars} ⭐)! Common=⭐1 · Rare=⭐2 · Epic=⭐4 · Legendary=⭐8 · Collider UR=🌀12`;
+        document.getElementById("chassisHint").textContent = `⭐ ${sum.availableStars} STARS READY · UNLOCK OR UPGRADE`;
+      } else if (sum.availableStars > 0) {
+        nextBtn.classList.add("empty");
+        nextBtn.textContent = `⭐ ${sum.availableStars} / ${cheapest.cost} Stars (Need ${cheapest.cost - sum.availableStars} more)`;
+        document.getElementById("energyHintEl").textContent =
+          `You have ⭐ ${sum.availableStars} Stars! Next unlit key costs ⭐${cheapest.cost} — master new words in Spelling Lab for +1 ⭐ each!`;
+        document.getElementById("chassisHint").textContent = `⭐ ${sum.availableStars} STARS · LEARN NEW WORDS FOR +1⭐`;
+      } else {
+        nextBtn.classList.add("empty");
+        nextBtn.textContent = "⭐ Need More Stars · Play Spelling Lab";
+        document.getElementById("energyHintEl").textContent =
+          `Master 1 new word (3× clean spells) = +1 ⭐ Star · Review or play mini-games = +1 ⚡ Power for Starlight Town!`;
+        document.getElementById("chassisHint").textContent = "CLICK ANY LIT KEY TO INSPECT & UPGRADE";
+      }
+
+      const grid = document.getElementById("ptGrid");
+
+      let html = `
+        <div class="series-tag" style="grid-row:9;">57-71 La-Lu</div>
+        <div class="series-tag" style="grid-row:10;">89-103 Ac-Lr</div>
+      `;
+
+      HUB.ELEMENTS.forEach(el => {
+        const lit = litSet.has(el.z);
+        const lv = lit ? HUB.getElementLevel(el.z) : 0;
+        const dimmed = activeFilter && el.catKey !== activeFilter;
+        const canUnlock = !lit && sum.availableStars >= el.cost;
+        const classes = [
+          "keycap",
+          `cat-${el.catKey}`,
+          `r-${el.rarity.toLowerCase()}`,
+          lit ? "lit" : "",
+          lit && lv >= 2 ? `lv-${lv}` : "",
+          canUnlock ? "can-unlock" : "",
+          dimmed ? "dimmed" : "",
+          justLitZ === el.z ? "just-lit" : ""
+        ].filter(Boolean).join(" ");
+
+        html += `
+          <div class="key-socket" style="grid-column:${el.col};grid-row:${el.row};">
+            <button class="${classes}" data-z="${el.z}" onclick="onKeyTap(${el.z}, event)"
+                    title="${lit ? `#${el.z} ${el.sym} ${el.en} (Lv.${lv} · ${el.rarity})` : `#${el.z} ${el.sym} · Locked (${el.rarity} · ⭐${el.cost})`}">
+              <span class="k-num">${el.z}</span>
+              ${lit && lv >= 2 ? `<span class="k-lv">${lv === 3 ? "★★★" : "★★"}</span>` : (lit && el.g4 ? `<span class="k-g4-dot"></span>` : "")}
+              <span class="k-sym">${el.sym}</span>
+              ${lit ? `<span class="k-zh">${el.zh}</span>` : `<span class="k-cost">${el.rarity === "UR" ? "🌀" : "⭐"}${el.cost}</span>`}
+            </button>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function onKeyTap(z, evt) {
+      const el = HUB.BY_Z[z];
+      if (!el) return;
+      const sum = HUB.getSummary();
+      const lit = sum.hub.lit.includes(z);
+
+      if (lit) {
+        playKeySound("click");
+        openLitModal(el);
+      } else if (sum.availableStars >= el.cost) {
+        playKeySound("click");
+        openUnlockConfirmModal(el, sum.availableStars, evt);
+      } else {
+        playKeySound("locked");
+        openLockedModal(el, sum);
+      }
+    }
+
+    function handleLightNext() {
+      const sum = HUB.getSummary();
+      const dark=HUB.ELEMENTS.filter(e=>!sum.hub.lit.includes(e.z));
+      if(!dark.length)return;
+      const next=dark.find(e=>e.cost<=sum.availableStars);
+      if(next)openUnlockConfirmModal(next,sum.availableStars);
+      else openLockedModal(dark.reduce((a,b)=>a.cost<=b.cost?a:b),sum);
+    }
+
+    function playColliderSynthesis(el, onDone) {
+      unlockAudio();
+      // Rising synchrotron acceleration synth sound
+      if (audioCtx) {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 1.55);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.18, now + 1.5);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+        osc.connect(g).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.95);
+      }
+
+      document.getElementById("modalCard").innerHTML = `
+        <div style="text-align:center;padding:8px 4px;">
+          <div style="font-size:13px;font-weight:900;color:#F9A8D4;letter-spacing:0.08em;margin-bottom:6px;">🌀 HEAVY-ION PARTICLE COLLIDER</div>
+          <h2 style="margin:0 0 10px;font-size:20px;">Accelerating beams to forge #${el.z} ${el.sym}!</h2>
+          <canvas id="colliderCanvas" width="240" height="240" style="width:220px;height:220px;display:block;margin:0 auto 10px;"></canvas>
+          <div id="colliderSpeed" style="font-size:13.5px;font-weight:900;color:#7DD3FC;">Accelerating beam: 0.10 c ...</div>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+
+      const canvas = document.getElementById("colliderCanvas");
+      const ctx = canvas.getContext("2d");
+      const start = performance.now();
+      const duration = 2050;
+
+      function step(now) {
+        const p = Math.min(1, (now - start) / duration);
+        ctx.clearRect(0, 0, 240, 240);
+        const cx = 120, cy = 120;
+
+        // Synchrotron ring
+        ctx.strokeStyle = "rgba(125,211,252,0.35)";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, cy, 86, 0, Math.PI * 2); ctx.stroke();
+
+        if (p < 0.76) {
+          const ap = p / 0.76;
+          const speed = 2 + ap * ap * 24;
+          const ang = ap * speed;
+          const r = 86 * (1 - Math.max(0, (ap - 0.72) / 0.28) * 0.92);
+          document.getElementById("colliderSpeed").textContent = `Counter-rotating ion beams: ${(0.1 + ap * 0.89).toFixed(2)} c ⚡`;
+
+          // Beam A (cyan) & Beam B (magenta)
+          [[ang, "#38BDF8"], [Math.PI - ang, "#F472B6"]].forEach(([a, col]) => {
+            const x = cx + Math.cos(a) * r;
+            const y = cy + Math.sin(a) * r;
+            ctx.fillStyle = col;
+            ctx.shadowColor = col;
+            ctx.shadowBlur = 16;
+            ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+          });
+        } else {
+          // COLLISION FLASH!
+          const bp = (p - 0.76) / 0.24;
+          document.getElementById("colliderSpeed").textContent = `💥 COLLISION SUCCESS! Synthesized #${el.z} ${el.sym}!`;
+          const rad = 14 + bp * 96;
+          const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, rad);
+          grad.addColorStop(0, "#FFFFFF");
+          grad.addColorStop(0.35, "#FFE58F");
+          grad.addColorStop(0.7, "rgba(244,114,182,0.5)");
+          grad.addColorStop(1, "rgba(56,189,248,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = "#0F172A";
+          ctx.font = "900 28px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(el.sym, cx, cy);
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          playKeySound("ignite");
+          burstSparks(window.innerWidth / 2, window.innerHeight / 2);
+          onDone();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function confirmIgnite(z) {
+      const res = HUB.lightElement(z);
+      if (!res.ok) {if(res.reason==="storage"){window.alert("Could not save to browser storage. No stars were deducted.");}else openLockedModal(res.el,HUB.getSummary());return;}
+      if(res.already){renderBoard();openLitModal(res.el);return;}
+      renderBoard(z);
+      if (res.el.needsCollider) {
+        playColliderSynthesis(res.el, () => openLitModal(res.el, true));
+        return;
+      }
+      playKeySound("ignite");
+      const btn = document.querySelector(`.keycap[data-z="${z}"]`);
+      if (btn) {
+        const r = btn.getBoundingClientRect();
+        burstSparks(r.left + r.width / 2, r.top + r.height / 2);
+      } else {
+        burstSparks(window.innerWidth / 2, window.innerHeight / 2);
+      }
+      openLitModal(res.el, true);
+    }
+
+    // Live Bohr Electron Shell Animation
+    function startAtomCanvas(el) {
+      if (atomAnimFrame) cancelAnimationFrame(atomAnimFrame);
+      const canvas = document.getElementById("atomCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const size = 118;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.scale(dpr, dpr);
+
+      const shells = el.shells || [1];
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 50;
+      const minR = 16;
+      const step = shells.length > 1 ? (maxR - minR) / (shells.length - 1) : 0;
+
+      let t0 = performance.now();
+      function draw(now) {
+        const dt = (now - t0) / 1000;
+        const isCream = document.body.getAttribute("data-theme") === "cream";
+        ctx.clearRect(0, 0, size, size);
+
+        // Draw shells
+        shells.forEach((count, sIdx) => {
+          const r = shells.length === 1 ? 30 : minR + sIdx * step;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = isCream ? "rgba(59,130,246,0.22)" : "rgba(148,185,255,0.24)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Draw electrons (cap visual dots per ring so heavy atoms stay crisp)
+          const visCount = Math.min(count, 18);
+          const speed = (sIdx % 2 === 0 ? 1 : -1) * (1.2 / (1 + sIdx * 0.35));
+          for (let i = 0; i < visCount; i++) {
+            const ang = (Math.PI * 2 * i) / visCount + dt * speed;
+            const ex = cx + Math.cos(ang) * r;
+            const ey = cy + Math.sin(ang) * r;
+            ctx.beginPath();
+            ctx.arc(ex, ey, 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = isCream ? "#2583E6" : "#7DD3FC";
+            ctx.fill();
+          }
+        });
+
+        // Pulsing Nucleus
+        const pulse = 8 + Math.sin(dt * 3.2) * 0.9;
+        const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, pulse + 4);
+        grad.addColorStop(0, "#FFE58F");
+        grad.addColorStop(0.6, "#FF8A5B");
+        grad.addColorStop(1, "rgba(255,138,91,0)");
+        ctx.beginPath();
+        ctx.arc(cx, cy, pulse + 4, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(el.sym, cx, cy + 0.5);
+
+        atomAnimFrame = requestAnimationFrame(draw);
+      }
+      atomAnimFrame = requestAnimationFrame(draw);
+    }
+
+    function handleUpgradeElement(z) {
+      const res = HUB.upgradeElement(z);
+      if (!res.ok) {
+        if (res.reason === "storage") {
+          window.alert("Could not save to browser storage. No stars were deducted.");
+        } else {
+          playKeySound("locked");
+        }
+        return;
+      }
+      playKeySound("ignite");
+      burstSparks(window.innerWidth / 2, window.innerHeight / 2);
+      renderBoard(z);
+      openLitModal(res.el, false, true);
+    }
+
+    function openLitModal(el, justUnlocked = false, justUpgraded = false) {
+      const sum = HUB.getSummary();
+      // Strict guard: never display details of an unlit element
+      if (!el || !sum.hub.lit.includes(el.z)) {
+        openLockedModal(el || null, sum);
+        return;
+      }
+      const lv = HUB.getElementLevel(el.z) || 1;
+      const stageTitle = HUB.getElementStageTitle(el, lv);
+      const effMw = HUB.getElementEffectiveMw(el.z);
+      const upCost = HUB.getUpgradeCost(el.z, lv);
+      const nextMult = lv === 1 ? 1.5 : 2.2;
+      const nextMw = el.rMw > 0 ? Math.round(el.rMw * nextMult) : el.rMw;
+
+      const sortedLit = [...new Set(sum.hub.lit)].filter(z => HUB.BY_Z[z]).sort((a, b) => a - b);
+      const pos = sortedLit.indexOf(el.z);
+      const prevZ = pos > 0 ? sortedLit[pos - 1] : null;
+      const nextZ = pos >= 0 && pos < sortedLit.length - 1 ? sortedLit[pos + 1] : null;
+
+      let upgradeActionHtml = "";
+      if (lv >= 3) {
+        upgradeActionHtml = `<div style="font-size:13px;font-weight:900;color:#FBBF24;">👑 MAX Lv.3 ★★★ Ultra-Pure Crystal! Peak reactor output unlocked!</div>`;
+      } else if (sum.availableStars >= upCost) {
+        upgradeActionHtml = `
+          <button class="btn-modal gold" style="width:100%;padding:9px 12px;font-size:13.5px;" onclick="handleUpgradeElement(${el.z})">
+            ⬆️ Upgrade to Lv.${lv + 1} for ⭐${upCost} (${el.rMw > 0 ? `+${effMw} → +${nextMw} MW` : `Super Cooling Boost`} · Have ⭐${sum.availableStars})
+          </button>
+        `;
+      } else {
+        upgradeActionHtml = `
+          <div style="font-size:12.5px;font-weight:800;color:var(--text-soft);">
+            🔒 Upgrade to Lv.${lv + 1} costs <b>⭐${upCost}</b> (Have <b>⭐${sum.availableStars}</b> — master ${upCost - sum.availableStars} more words!)
+          </div>
+        `;
+      }
+
+      document.getElementById("modalCard").innerHTML = `
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        ${justUnlocked ? `<div style="font-size:13px;font-weight:900;color:#FFB830;margin-bottom:10px;">🎉 CLICK! Unlocked #${el.z} ${el.en} (${el.rarity})!</div>` : ""}
+        ${justUpgraded ? `<div style="font-size:13px;font-weight:900;color:#34D399;margin-bottom:10px;">🚀 UPGRADED! #${el.z} ${el.en} evolved to ${stageTitle}!</div>` : ""}
+        <div class="inspector-top">
+          <div class="big-key-preview cat-${el.catKey}">
+            <span class="big-key-num">${el.z} ${"★".repeat(lv)}</span>
+            <span class="big-key-sym">${el.sym}</span>
+            <span class="big-key-zh">${el.zh}</span>
+          </div>
+          <div class="inspector-meta">
+            <h2>${el.zh} <span style="font-size:15px;color:var(--text-soft);">#${el.z}</span></h2>
+            <div class="inspector-en">
+              <span>${el.en}</span>
+              <button class="speak-mini" onclick="speakEn('${el.en}')">🔊 Pronounce</button>
+            </div>
+            <div class="meta-pills">
+              <span class="rarity-pill rarity-${el.rarity}">${el.rarity} ${el.rarityLabel} · ⭐${el.cost}</span>
+              <span class="m-pill">${el.cat}</span>
+              <span class="m-pill">Mass ${el.mass}</span>
+              ${el.g4 ? `<span class="m-pill g4-pill">✨ Gemini 4 · ${el.g4}</span>` : ""}
+            </div>
+          </div>
+        </div>
+
+        <div class="upgrade-box">
+          <div class="upgrade-head">
+            <span style="font-size:13px;font-weight:900;">🧬 ${stageTitle}</span>
+            <span class="lv-badge">Lv.${lv} ${"★".repeat(lv)} · ${el.rMw > 0 ? `+${effMw} MW` : `${effMw} MW Control`}</span>
+          </div>
+          ${upgradeActionHtml}
+        </div>
+
+        <div class="reactor-pill">
+          <span class="reactor-dot" style="background:${el.rColor};color:${el.rColor};"></span>
+          <span>☢️ Reactor Glow: ${el.rColorName} (${el.rMw > 0 ? "1 ⚡ = 4h power" : "Free drop!"})</span>
+          <a href="../reactor/?pick=${el.z}" style="color:#60A5FA;text-decoration:none;margin-left:4px;">Drop in Reactor →</a>
+        </div>
+
+        <div class="atom-stage">
+          <canvas id="atomCanvas" class="atom-canvas"></canvas>
+          <div style="font-size:13px;line-height:1.65;color:var(--text-soft);font-weight:700;">
+            <div style="color:var(--text-main);font-weight:900;margin-bottom:4px;">⚛️ Electron Shell Configuration</div>
+            <div><b>${el.shells.length}</b> shells: <b>${el.shells.join(" · ")}</b></div>
+            <div>Protons / Electrons: <b>${el.z}</b></div>
+            <div>Period <b>${el.row > 7 ? el.row - 3 : el.row}</b> · Group <b>${el.col}</b></div>
+          </div>
+        </div>
+
+        <div class="fact-box">
+          💡 <b>Scientist File:</b> ${el.fact}
+        </div>
+
+        <div class="modal-footer">
+          ${prevZ ? `<button class="btn-modal" onclick="openLitModal(HUB.BY_Z[${prevZ}])">← Lit #${prevZ} ${HUB.BY_Z[prevZ].sym}</button>` : `<button class="btn-modal" disabled style="opacity:0.35">← First Lit Key</button>`}
+          ${nextZ ? `<button class="btn-modal" onclick="openLitModal(HUB.BY_Z[${nextZ}])">Lit #${nextZ} ${HUB.BY_Z[nextZ].sym} →</button>` : `<button class="btn-modal" disabled style="opacity:0.35">No Later Lit Key →</button>`}
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+      startAtomCanvas(el);
+    }
+
+    function openUnlockConfirmModal(el, available) {
+      const isUr = el.rarity === "UR";
+      document.getElementById("modalCard").innerHTML = `
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div style="text-align:center;padding:8px 4px;">
+          <div style="font-size:44px;margin-bottom:8px;">${isUr ? "🌀" : el.rarity === "SSR" ? "🌟" : "⭐"}</div>
+          <div style="margin-bottom:8px;"><span class="rarity-pill rarity-${el.rarity}">${el.rarity} ${el.rarityLabel} · Cost ⭐${el.cost}</span></div>
+          <h2 style="margin:0 0 8px;font-size:21px;">${isUr ? "Fire up the Particle Collider?" : "Unlock this mystery element key?"}</h2>
+          <p style="margin:0 0 18px;font-size:14.5px;color:var(--text-soft);font-weight:700;line-height:1.65;">
+            Spend <b>⭐${el.cost} Stars</b> (Available: <b>⭐${available}</b> → Left: <b>⭐${available - el.cost}</b>)<br/>
+            ${isUr ? `Collide heavy ions to forge ultra-rare <b>#${el.z} (${el.sym})</b>!` : `Reveal <b>#${el.z} (${el.sym})</b> and unlock it for your 3D Nuclear Power Plant!`}
+          </p>
+          <div class="modal-footer">
+            <button class="btn-modal" onclick="closeModal()">Pick Another</button>
+            <button class="btn-modal gold" onclick="confirmIgnite(${el.z})">${isUr ? `🌀 Fire Collider (⭐${el.cost})` : `✨ Unlock Now (⭐${el.cost})`}</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function openLockedModal(el, sum) {
+      const avail = sum.availableStars;
+      const title = el ? `🔒 #${el.z} (${el.sym}) Needs More Stars` : "⭐ Need More Stars";
+      const needLine = el
+        ? `This is a <span class="rarity-pill rarity-${el.rarity}">${el.rarity} ${el.rarityLabel}</span> element costing <b>⭐${el.cost} Stars</b> (You have <b>⭐${avail}</b> — need <b>${Math.max(0, el.cost - avail)}</b> more)!<br/>`
+        : "";
+      document.getElementById("modalCard").innerHTML = `
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div style="text-align:center;padding:8px 4px;">
+          <div style="font-size:44px;margin-bottom:8px;">⭐</div>
+          <h2 style="margin:0 0 8px;font-size:20px;">${title}</h2>
+          <p style="margin:0 0 18px;font-size:14px;color:var(--text-soft);font-weight:700;line-height:1.7;">
+            ${needLine}
+            Unlock it to reveal its full name, Bohr electron shells, and reactor color!<br/>
+            🐱 <b>Spelling &amp; Phonics Lab</b>: Master <b>1 new word = +1 ⭐ Star</b> (Review or play mini-games = +1 ⚡ Power!)
+          </p>
+          <div class="modal-footer">
+            <a class="btn-modal primary" href="../spelling/">🐱 Go to Spelling Lab (+1 ⭐/word)</a>
+          </div>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      if (atomAnimFrame) cancelAnimationFrame(atomAnimFrame);
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // Live sync if another tab updates English/Chinese progress
+    window.addEventListener("storage", () => renderBoard());
+
+    renderLegend();
+    renderBoard();
+  </script>
+  
+</body>
+</html>
